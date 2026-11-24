@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Course Catalog | Capacity Connect{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Capacity Building Curriculum Catalog</h1>
+            <p class="text-sm text-slate-500 mt-1">Explore specialized training tracks across Cloud, DevOps, Software Engineering, and Governance.</p>
+        </div>
+        <div class="flex items-center space-x-3">
+            {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'course_create' %}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-md flex items-center space-x-1.5">
+                <span>+ Create Course</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <form method="GET" action="{% url 'catalog' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Search Input -->
+            <div>
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search course title or code..." class="w-full text-xs px-3.5 py-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <!-- Category Selector -->
+            <div>
+                <select name="category" class="w-full text-xs px-3.5 py-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500">
+                    <option value="">All Technical Domains</option>
+                    {% for key, val in category_choices %}
+                    <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Level Selector -->
+            <div>
+                <select name="level" class="w-full text-xs px-3.5 py-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500">
+                    <option value="">All Difficulty Levels</option>
+                    {% for key, val in level_choices %}
+                    <option value="{{ key }}" {% if selected_level == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex space-x-2">
+                <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl transition">
+                    Apply Filters
+                </button>
+                {% if selected_category or selected_level or search_query %}
+                <a href="{% url 'catalog' %}" class="px-3 py-2.5 border border-slate-300 text-slate-600 hover:bg-slate-100 rounded-xl text-xs font-bold transition flex items-center justify-center">
+                    Reset
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Course Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for course in courses %}
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div class="p-6">
+                <!-- Badges -->
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded">
+                        {{ course.code }}
+                    </span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded {% if course.level == 'advanced' %}bg-purple-100 text-purple-800{% elif course.level == 'intermediate' %}bg-blue-100 text-blue-800{% else %}bg-emerald-100 text-emerald-800{% endif %}">
+                        {{ course.get_level_display }}
+                    </span>
+                </div>
+
+                <h3 class="text-base font-bold text-slate-900 tracking-tight">{{ course.title }}</h3>
+                <p class="text-xs text-slate-500 mt-1 font-medium">{{ course.get_category_display }}</p>
+                <p class="text-xs text-slate-600 mt-3 line-clamp-3 leading-relaxed">{{ course.description }}</p>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div class="flex items-center space-x-2 text-slate-500">
+                    <span>📖 {{ course.module_count }} Modules</span>
+                    <span>&bull;</span>
+                    <span>By {{ course.instructor.username }}</span>
+                </div>
+
+                <div>
+                    {% if course.id in enrolled_course_ids %}
+                    <a href="{% url 'course_player' course.id %}" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold transition">
+                        Resume →
+                    </a>
+                    {% else %}
+                    <a href="{% url 'course_detail' course.id %}" class="bg-slate-900 hover:bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-bold transition">
+                        View Syllabus
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-3 bg-white rounded-2xl p-12 text-center border border-dashed border-slate-300">
+            <div class="text-4xl">🔍</div>
+            <h3 class="text-base font-bold text-slate-800 mt-2">No courses match your filter criteria</h3>
+            <p class="text-xs text-slate-500 mt-1">Try resetting the filters or searching with a different technical keyword.</p>
+            <a href="{% url 'catalog' %}" class="inline-block mt-4 text-xs font-bold text-indigo-600 hover:underline">Reset Filters</a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

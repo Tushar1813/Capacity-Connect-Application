@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Learner Registration | Capacity Connect{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto my-6">
+
+    <!-- Dual-Column Modern Registration Card -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+        <!-- Left Branding & Feature Column (5 Cols) -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+            
+            <!-- Glow Effect -->
+            <div class="absolute -top-12 -left-12 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-violet-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-6">
+                <!-- Brand Badge -->
+                <div class="flex items-center space-x-3">
+                    <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-indigo-500/40">
+                        CC
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-base tracking-tight">Capacity<span class="text-indigo-400">Connect</span></div>
+                        <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Enterprise LMS & DevOps</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
+                        Accelerate your technical mastery & governance.
+                    </h2>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        One centralized portal for modular course delivery, declarative configuration management, and visual competency benchmarks.
+                    </p>
+                </div>
+
+                <!-- Feature Highlights -->
+                <div class="space-y-4 pt-2 text-xs">
+                    <div class="flex items-start space-x-3">
+                        <div class="h-6 w-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                            ✓
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">Advanced Engineering Tracks</div>
+                            <div class="text-[11px] text-slate-400">DevOps, AWS Terraform, Puppet, and Django 5.x.</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-3">
+                        <div class="h-6 w-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                            ✓
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">Dynamic Competency Radar</div>
+                            <div class="text-[11px] text-slate-400">Automated Chart.js multi-dimensional skill tracking.</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-3">
+                        <div class="h-6 w-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                            ✓
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">Knowledge Hub Playbooks</div>
+                            <div class="text-[11px] text-slate-400">Peer-reviewed architecture blueprints & runbooks.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Footer Badge -->
+            <div class="relative z-10 mt-8 pt-6 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>INT333 Capstone Ready</span>
+                <span class="text-indigo-400 font-semibold">🔒 256-Bit SSL Secured</span>
+            </div>
+
+        </div>
+
+        <!-- Right Form Column (7 Cols) -->
+        <div class="lg:col-span-7 p-8 sm:p-10 space-y-6 bg-white">
+            
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+                    New Learner Enrollment
+                </span>
+                <a href="{% url 'login' %}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center space-x-1">
+                    <span>Already registered? Sign In</span>
+                    <span>→</span>
+                </a>
+            </div>
+
+            <div>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Create Your Account</h1>
+                <p class="text-xs text-slate-500 mt-1">Enter your details below to activate your capacity building profile.</p>
+            </div>
+
+            <form method="POST" action="{% url 'register' %}" class="space-y-4 text-xs">
+                {% csrf_token %}
+
+                <!-- Name Row (2 Cols) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">First Name <span class="text-rose-500">*</span></label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                        <span class="text-rose-600 text-[11px] mt-1 block font-medium">{{ form.first_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Last Name <span class="text-rose-500">*</span></label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                        <span class="text-rose-600 text-[11px] mt-1 block font-medium">{{ form.last_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Username -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Username <span class="text-rose-500">*</span></label>
+                    {{ form.username }}
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Alphanumeric characters, underscores, and hyphens permitted.</span>
+                    {% if form.username.errors %}
+                    <span class="text-rose-600 text-[11px] mt-1 block font-medium">{{ form.username.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Institutional / Personal Email <span class="text-rose-500">*</span></label>
+                    {{ form.email }}
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Used for course progress notifications and password resets.</span>
+                    {% if form.email.errors %}
+                    <span class="text-rose-600 text-[11px] mt-1 block font-medium">{{ form.email.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Password Row (2 Cols) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <span class="text-rose-600 text-[11px] mt-1 block font-medium">{{ form.password.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Confirm Password <span class="text-rose-500">*</span></label>
+                        {{ form.password_confirm }}
+                        {% if form.password_confirm.errors %}
+                        <span class="text-rose-600 text-[11px] mt-1 block font-medium">{{ form.password_confirm.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Non-field / general errors -->
+                {% if form.non_field_errors %}
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                    {{ form.non_field_errors.0 }}
+                </div>
+                {% endif %}
+
+                <!-- Honor Code Checkbox -->
+                <div class="flex items-start space-x-2 pt-2">
+                    <input type="checkbox" id="terms" required class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded mt-0.5 cursor-pointer">
+                    <label for="terms" class="text-[11px] text-slate-600 leading-tight cursor-pointer">
+                        I agree to the <strong>Academic Integrity & Portal Code of Conduct</strong>. I confirm my information is accurate for competency evaluation.
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-bold py-3 px-4 rounded-xl text-xs transition-all shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2">
+                        <span>Initialize Learner Profile</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Bottom Prominent Login Reference Link -->
+            <div class="pt-4 border-t border-slate-100">
+                <a href="{% url 'login' %}" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-200 hover:border-indigo-300 transition-all text-xs text-slate-700 group block">
+                    <span class="flex items-center space-x-2.5">
+                        <span class="text-base">👋</span>
+                        <span>Already have an account registered? <strong>Sign in here</strong></span>
+                    </span>
+                    <span class="font-bold text-indigo-600 group-hover:translate-x-1 transition-transform flex items-center space-x-1">
+                        <span>Sign In</span>
+                        <span>→</span>
+                    </span>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

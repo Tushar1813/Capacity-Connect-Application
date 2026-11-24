@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Capacity Connect{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Hero / Welcome Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
+        <div class="relative z-10 max-w-3xl">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-3">
+                Digital Capacity Building Ecosystem
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Welcome back, <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-white to-violet-300">{{ user.first_name|default:user.username }}</span> 👋
+            </h1>
+            <p class="mt-2 text-slate-300 text-sm leading-relaxed">
+                Track your organizational competencies, access curriculum modules, verify skills with automated assessments, and explore enterprise DevOps playbooks.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+                <a href="{% url 'catalog' %}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-lg shadow-indigo-600/30 flex items-center space-x-1.5">
+                    <span>Browse Course Catalog</span>
+                    <span>→</span>
+                </a>
+                <a href="{% url 'competency_matrix' %}" class="bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5">
+                    <span>View Competency Matrix</span>
+                </a>
+                <a href="{% url 'knowledge_hub' %}" class="bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5">
+                    <span>Read Technical Playbooks</span>
+                </a>
+            </div>
+        </div>
+        <!-- Decorative Glow -->
+        <div class="absolute -right-16 -top-16 w-80 h-80 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    </div>
+
+    <!-- Analytics KPI Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Card 1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Enrolled Courses</span>
+                <div class="text-2xl font-black text-slate-900 mt-1">{{ total_enrolled }}</div>
+                <span class="text-emerald-600 text-xs font-medium">Active Curricula</span>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xl">
+                📚
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Completed</span>
+                <div class="text-2xl font-black text-slate-900 mt-1">{{ completed_courses }}</div>
+                <span class="text-emerald-600 text-xs font-medium">Verified Credentials</span>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xl">
+                🎯
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Avg Competency</span>
+                <div class="text-2xl font-black text-slate-900 mt-1">{{ avg_competency }}%</div>
+                <span class="text-indigo-600 text-xs font-medium">Skill Proficiency</span>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold text-xl">
+                ⚡
+            </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-slate-500 text-xs font-semibold uppercase tracking-wider">In Progress</span>
+                <div class="text-2xl font-black text-slate-900 mt-1">{{ in_progress_courses }}</div>
+                <span class="text-amber-600 text-xs font-medium">Under Evaluation</span>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xl">
+                ⏳
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Enrollments & Competency Radar Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left 2 Cols: My Active Learning Courses -->
+        <div class="lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">My Learning & Capacity Courses</h2>
+                <a href="{% url 'catalog' %}" class="text-indigo-600 hover:text-indigo-800 text-xs font-bold">Explore All →</a>
+            </div>
+
+            {% if user_enrollments %}
+            <div class="space-y-4">
+                {% for enrollment in user_enrollments %}
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    {{ enrollment.course.code }}
+                                </span>
+                                <span class="text-xs text-slate-500 font-medium">
+                                    {{ enrollment.course.get_category_display }}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900 mt-1">{{ enrollment.course.title }}</h3>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold {% if enrollment.status == 'completed' %}bg-emerald-100 text-emerald-800{% else %}bg-indigo-100 text-indigo-800{% endif %}">
+                                {{ enrollment.get_status_display }}
+                            </span>
+                            <a href="{% url 'course_player' enrollment.course.id %}" class="bg-slate-900 hover:bg-indigo-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+                                {% if enrollment.status == 'completed' %}Review Syllabus{% else %}Continue Course →{% endif %}
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mt-4">
+                        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                            <span>Syllabus Completion</span>
+                            <span>{{ enrollment.progress_percentage }}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: {{ enrollment.progress_percentage }}%"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-2xl p-8 border border-dashed border-slate-300 text-center space-y-3">
+                <div class="text-4xl">🚀</div>
+                <h3 class="text-base font-bold text-slate-800">You have no active enrollments yet</h3>
+                <p class="text-xs text-slate-500 max-w-sm mx-auto">Get started by browsing our capacity-building courses across DevOps, cloud infrastructure, and software engineering.</p>
+                <a href="{% url 'catalog' %}" class="inline-block bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-indigo-500 transition">Browse Catalog</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Col: Competency Matrix Radar Snapshot -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-slate-900">Competency Radar</h2>
+                    <a href="{% url 'competency_matrix' %}" class="text-xs text-indigo-600 hover:text-indigo-800 font-bold">Deep Dive →</a>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">Multi-dimensional capability footprint across critical organizational skills.</p>
+                
+                <div class="relative h-64 w-full flex items-center justify-center">
+                    <canvas id="competencyRadarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
+                <span class="text-slate-500">Evaluated by LPU Academic Engine</span>
+                <span class="font-bold text-indigo-600">INT333 Metrics</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Knowledge Hub Highlights -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Knowledge Hub & DevOps Playbooks</h2>
+                <p class="text-xs text-slate-500">Engineering guidelines, Infrastructure as Code blueprints, and deployment whitepapers.</p>
+            </div>
+            <a href="{% url 'knowledge_hub' %}" class="text-xs text-indigo-600 hover:text-indigo-800 font-bold">Open Hub →</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {% for article in recent_articles %}
+            <div class="border border-slate-200/80 rounded-xl p-4 hover:border-indigo-300 transition-colors flex flex-col justify-between bg-slate-50/50">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
+                        {{ article.get_category_display }}
+                    </span>
+                    <h3 class="font-bold text-sm text-slate-900 mt-2 line-clamp-1">{{ article.title }}</h3>
+                    <p class="text-xs text-slate-600 mt-1 line-clamp-2">{{ article.summary }}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200/60 flex justify-between items-center text-xs text-slate-500">
+                    <span>By {{ article.author.username }}</span>
+                    <a href="{% url 'article_detail' article.slug %}" class="text-indigo-600 hover:text-indigo-800 font-bold">Read →</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-3 text-center py-6 text-slate-400 text-xs">No articles published yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('competencyRadarChart');
+        if (ctx) {
+            const labels = {{ radar_labels_json|safe }};
+            const dataScores = {{ radar_data_json|safe }};
+
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Current Competency (%)',
+                        data: dataScores,
+                        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                        borderColor: 'rgb(79, 70, 229)',
+                        pointBackgroundColor: 'rgb(79, 70, 229)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(79, 70, 229)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(203, 213, 225, 0.6)' },
+                            grid: { color: 'rgba(203, 213, 225, 0.6)' },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false, stepSize: 20 },
+                            pointLabels: {
+                                font: { size: 10, family: 'Arial', weight: 'bold' },
+                                color: '#334155'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

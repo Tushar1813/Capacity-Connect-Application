@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Synopsis - INT333</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 25mm 22mm 25mm 22mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
+            background-color: #ffffff;
+            font-size: 11pt;
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .page-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 25px;
+            background: #ffffff;
+        }
+
+        /* Top Header with LPU Logo and Student Info */
+        .header-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #000000;
+        }
+
+        .lpu-logo {
+            width: 95px;
+            height: 95px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 10px auto;
+        }
+
+        .uni-title {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .dept-title {
+            font-size: 11pt;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .course-title {
+            font-size: 10.5pt;
+            margin-bottom: 12px;
+        }
+
+        /* Student Metadata Table */
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 5px 0;
+            font-size: 10.5pt;
+        }
+
+        .student-table td {
+            padding: 4px 8px;
+            vertical-align: top;
+        }
+
+        .student-table .label {
+            font-weight: bold;
+            width: 18%;
+        }
+
+        .student-table .val {
+            width: 32%;
+        }
+
+        /* Main Document Headings exactly as in sample */
+        .main-heading {
+            font-size: 13pt;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 14px;
+        }
+
+        .sub-heading {
+            font-size: 11.5pt;
+            font-weight: bold;
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-size: 11.5pt;
+            font-weight: bold;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+
+        .category-title {
+            font-size: 11pt;
+            font-weight: bold;
+            margin-top: 12px;
+            margin-bottom: 4px;
+        }
+
+        .layer-title {
+            font-size: 11pt;
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 3px;
+        }
+
+        p {
+            margin: 0 0 10px 0;
+            text-align: justify;
+        }
+
+        ol {
+            margin: 0 0 12px 0;
+            padding-left: 22px;
+        }
+
+        ol li {
+            margin-bottom: 7px;
+            text-align: justify;
+        }
+
+        ul {
+            list-style-type: disc;
+            margin: 0 0 10px 0;
+            padding-left: 22px;
+        }
+
+        ul li {
+            margin-bottom: 5px;
+            text-align: justify;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+            }
+            .page-container {
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- LPU Logo & Student Header -->
+    <div class="header-section">
+        <img src="lpu_logo.png" alt="Lovely Professional University Logo" class="lpu-logo">
+        <div class="uni-title">Lovely Professional University</div>
+        <div class="dept-title">Department of Computer Science and Engineering</div>
+        <div class="course-title">Subject: INT333 (DevOps Advance Configuration Management)</div>
+        
+        <table class="student-table">
+            <tr>
+                <td class="label">Name:</td>
+                <td class="val">Tushar Thakur</td>
+                <td class="label">Registration No:</td>
+                <td class="val">12321168</td>
+            </tr>
+            <tr>
+                <td class="label">Roll No:</td>
+                <td class="val">48</td>
+                <td class="label">Section:</td>
+                <td class="val">K402314</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Exact Sample Heading Structure -->
+    <div class="main-heading">PROJECT SYNOPSIS</div>
+
+    <div class="sub-heading">Project Title</div>
+    <p>
+        <strong>DevOps-Driven Automated Deployment and Configuration Management of a Capacity Building & Learning Management Portal (Capacity Connect) Using AWS, Terraform, Puppet and Nagios</strong>
+    </p>
+
+    <!-- 1. Introduction -->
+    <div class="section-title">1. Introduction</div>
+    <p>
+        The Capacity Building and Learning Management Portal (Capacity Connect) is a web-based platform designed to simplify and streamline capacity building, employee skill assessment, and learning-related activities through a centralized digital system. The application provides an efficient interface for managing courses, tracking competency progress, and handling related educational and training information.
+    </p>
+    <p>
+        The application is developed using Python Django for backend development, Django Templates styled with Tailwind CSS for frontend user interfaces, and MySQL for database management. The frontend communicates with the backend through modular views and forms, while MySQL is responsible for storing and managing application data.
+    </p>
+    <p>
+        To improve deployment efficiency, scalability, reliability, and infrastructure management, the project integrates DevOps practices and automation tools. Git and GitHub are used for version control and source code management, while GitHub Actions is used to automate the Continuous Integration and Continuous Deployment (CI/CD) process. Docker and Docker Compose are used to containerize and manage the application components.
+    </p>
+    <p>
+        Furthermore, Terraform is proposed for Infrastructure as Code (IaC) to automate the provisioning of AWS cloud infrastructure. Puppet will be used for automated configuration management through a Master-Agent architecture, ensuring consistent server configurations. Nagios will be implemented for continuous monitoring of infrastructure, application availability, and essential services.
+    </p>
+    <p>
+        The primary aim of this project is to integrate modern web development technologies with DevOps automation to establish a reliable, automated, and manageable application deployment environment.
+    </p>
+
+    <!-- 2. Objectives -->
+    <div class="section-title">2. Objectives</div>
+    <p>The main objectives of this project are:</p>
+    <ol>
+        <li>To develop and maintain a centralized Capacity Building and Learning Management Web Application using Python, Django, and MySQL.</li>
+        <li>To automate application build, testing, and deployment processes using GitHub Actions.</li>
+        <li>To containerize application components using Docker and Docker Compose.</li>
+        <li>To provision and manage AWS cloud infrastructure using Terraform and Infrastructure as Code principles.</li>
+        <li>To implement automated server configuration management using Puppet Master-Agent architecture.</li>
+        <li>To monitor server resources, application availability, and essential services using Nagios.</li>
+        <li>To minimize manual configuration and deployment efforts through automation.</li>
+        <li>To improve application reliability, maintainability, scalability, and deployment consistency.</li>
+    </ol>
+
+    <!-- 3. Tools and Technologies Used -->
+    <div class="section-title">3. Tools and Technologies Used</div>
+
+    <div class="category-title">Application Development Technologies</div>
+    <ul>
+        <li><strong>Python (Django):</strong> Used for backend development, database ORM mapping, and core portal business logic.</li>
+        <li><strong>Tailwind CSS & Chart.js:</strong> Used for developing the responsive frontend interface, role dashboards, and competency matrices.</li>
+        <li><strong>MySQL:</strong> Used for storing and managing application data.</li>
+    </ul>
+
+    <div class="category-title">Version Control and CI/CD</div>
+    <ul>
+        <li><strong>Git:</strong> Used for source code version control.</li>
+        <li><strong>GitHub:</strong> Used for hosting and managing the project repository.</li>
+        <li><strong>GitHub Actions:</strong> Used to automate build, testing, and deployment workflows.</li>
+    </ul>
+
+    <div class="category-title">Containerization Technologies</div>
+    <ul>
+        <li><strong>Docker:</strong> Used to package application components into containers.</li>
+        <li><strong>Docker Compose:</strong> Used to manage and run multiple application containers.</li>
+    </ul>
+
+    <div class="category-title">DevOps and Automation Tools</div>
+    <ul>
+        <li><strong>Terraform:</strong> Used to provision AWS infrastructure automatically using Infrastructure as Code.</li>
+        <li><strong>Puppet:</strong> Used for configuration management, automated package installation, and server configuration through a Master-Agent architecture.</li>
+        <li><strong>Nagios:</strong> Used for continuous monitoring of infrastructure, server availability, and application services.</li>
+    </ul>
+
+    <div class="category-title">Cloud Platform</div>
+    <ul>
+        <li><strong>Amazon Web Services (AWS):</strong> Used to host the application and provide the required cloud infrastructure through Amazon EC2 instances.</li>
+    </ul>
+
+    <!-- 4. Proposed System Architecture -->
+    <div class="section-title">4. Proposed System Architecture</div>
+    <p>
+        The proposed system follows an automated DevOps workflow that integrates application development, infrastructure provisioning, configuration management, deployment, and monitoring.
+    </p>
+    <p>
+        The architecture consists of the following components:
+    </p>
+
+    <div class="layer-title">1. Application Development Layer</div>
+    <p>
+        The application is developed using Python Django, Tailwind CSS, and MySQL. These components handle the user interface, backend business logic, and database operations.
+    </p>
+
+    <div class="layer-title">2. Version Control and CI/CD Layer</div>
+    <p>
+        Git and GitHub are used to manage source code. GitHub Actions automates the build and testing process and supports the creation and deployment of Docker images.
+    </p>
+
+    <div class="layer-title">3. Infrastructure Provisioning Layer</div>
+    <p>
+        Terraform is used to provision the required AWS infrastructure, including EC2 instances, networking components, and security groups. This reduces manual infrastructure configuration.
+    </p>
+
+    <div class="layer-title">4. Configuration Management Layer</div>
+    <p>
+        Puppet follows a Master-Agent architecture. The Puppet Master manages configuration manifests and distributes them to registered Puppet Agents. The agents apply the required configurations, packages, and services on managed servers.
+    </p>
+
+    <div class="layer-title">5. Containerization and Deployment Layer</div>
+    <p>
+        Docker and Docker Compose are used to containerize and deploy the Django application and MySQL database. This ensures consistent application execution across environments.
+    </p>
+
+    <div class="layer-title">6. Monitoring Layer</div>
+    <p>
+        Nagios provides continuous monitoring of server resources, application availability, HTTP services, and other essential infrastructure components. It generates alerts when monitored services become unavailable or encounter failures.
+    </p>
+
+    <!-- 5. Implementation Methodology -->
+    <div class="section-title">5. Implementation Methodology</div>
+    <p>
+        The project will be implemented through the following phases:
+    </p>
+    <ol>
+        <li><strong>Application Development:</strong> Prepare the Capacity Building and Learning Management Web Application using Python Django and MySQL.</li>
+        <li><strong>Version Control:</strong> Maintain the source code using Git and GitHub.</li>
+        <li><strong>CI/CD Automation:</strong> Configure GitHub Actions to automate application building, testing, and deployment workflows.</li>
+        <li><strong>Containerization:</strong> Create Docker configurations and use Docker Compose to manage application containers.</li>
+        <li><strong>Infrastructure Provisioning:</strong> Develop Terraform configuration files to provision AWS cloud infrastructure.</li>
+        <li><strong>Configuration Management:</strong> Install and configure Puppet Master and Puppet Agents to automate server configuration and package management.</li>
+        <li><strong>Monitoring Setup:</strong> Install and configure Nagios to monitor infrastructure and application services.</li>
+        <li><strong>Testing and Validation:</strong> Verify automated deployment, configuration consistency, application availability, and monitoring alerts.</li>
+    </ol>
+
+    <!-- 6. Expected Outcomes -->
+    <div class="section-title">6. Expected Outcomes</div>
+    <p>The expected outcomes of the proposed project are:</p>
+    <ul>
+        <li>Automated provisioning of AWS infrastructure using Terraform.</li>
+        <li>Centralized and consistent server configuration management using Puppet.</li>
+        <li>Automated application build and deployment through GitHub Actions.</li>
+        <li>Simplified application deployment through Docker and Docker Compose.</li>
+        <li>Continuous monitoring of application and infrastructure using Nagios.</li>
+        <li>Reduced manual intervention in deployment and configuration activities.</li>
+        <li>Improved application availability, reliability, and maintainability.</li>
+        <li>Practical implementation of Infrastructure as Code, Configuration Management, CI/CD, and Continuous Monitoring.</li>
+    </ul>
+
+    <!-- 7. Conclusion -->
+    <div class="section-title">7. Conclusion</div>
+    <p>
+        The proposed project combines modern web application development with DevOps automation practices to create an efficient and reliable deployment environment for a Capacity Building and Learning Management Web Application (Capacity Connect).
+    </p>
+    <p>
+        By integrating Terraform, Puppet, and Nagios with existing technologies such as Docker, Docker Compose, and GitHub Actions, the project aims to demonstrate practical implementation of Infrastructure as Code, automated configuration management, Continuous Integration and Continuous Deployment, and Continuous Monitoring.
+    </p>
+    <p>
+        The project will provide practical exposure to real-world DevOps workflows and demonstrate how automation can improve infrastructure management, application deployment, and system reliability.
+    </p>
+
+</div>
+
+</body>
+</html>

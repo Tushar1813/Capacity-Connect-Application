@@ -1,0 +1,11 @@
+[flake8]
+exclude =
+    .git,
+    __pycache__,
+    venv,
+    env,
+    core_lms/migrations,
+    staticfiles
+max-line-length = 127
+max-complexity = 10
+ignore = E501, W503

@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+venv/
+env/
+ENV/
+*.pyc
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database (Development SQLite)
+*.sqlite3
+db.sqlite3
+
+# Environment Variables & Secrets
+.env
+.env.*
+
+# Static & Media root
+staticfiles/
+media/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# DevOps Local State
+.terraform/
+*.tfstate
+*.tfstate.*
+.vagrant/

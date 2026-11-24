@@ -1,0 +1,9 @@
+# Capacity Connect - Core Dependencies
+asgiref>=3.8.1
+Django>=5.0.0,<5.2.0
+gunicorn>=22.0.0
+whitenoise>=6.6.0
+PyMySQL>=1.1.0
+cryptography>=42.0.0
+python-dotenv>=1.0.1
+flake8>=7.0.0

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Publish Article | Knowledge Hub{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Publish Knowledge Hub Playbook</h1>
+        <p class="text-xs text-slate-500 mt-1">Share architecture patterns, automated configuration runbooks, and guidelines.</p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <form method="POST" class="space-y-4 text-xs">
+            {% csrf_token %}
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Publication Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}<span class="text-rose-600">{{ form.title.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Category</label>
+                {{ form.category }}
+                {% if form.category.errors %}<span class="text-rose-600">{{ form.category.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Executive Summary</label>
+                {{ form.summary }}
+                {% if form.summary.errors %}<span class="text-rose-600">{{ form.summary.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Content / Technical Markdown</label>
+                {{ form.content }}
+                {% if form.content.errors %}<span class="text-rose-600">{{ form.content.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Tags (Comma-separated)</label>
+                {{ form.tags }}
+                {% if form.tags.errors %}<span class="text-rose-600">{{ form.tags.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="flex items-center space-x-2 pt-2">
+                {{ form.is_featured }}
+                <label class="font-bold text-slate-700 cursor-pointer">Feature on Knowledge Hub home banner</label>
+            </div>
+
+            <div class="pt-4 flex space-x-3">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-2.5 rounded-xl transition shadow-md shadow-indigo-600/30">
+                    Publish Publication
+                </button>
+                <a href="{% url 'knowledge_hub' %}" class="px-5 py-2.5 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

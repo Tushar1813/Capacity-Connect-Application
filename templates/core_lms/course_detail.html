@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} | Capacity Connect{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-5xl mx-auto">
+
+    <!-- Course Hero Card -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+            <div class="flex items-center space-x-2">
+                <span class="text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-md">
+                    {{ course.code }}
+                </span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                    {{ course.get_level_display }} Level
+                </span>
+                <span class="text-xs font-medium text-slate-500">
+                    {{ course.get_category_display }}
+                </span>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ course.title }}</h1>
+            <p class="text-slate-600 text-sm leading-relaxed">{{ course.description }}</p>
+
+            <div class="pt-3 flex items-center space-x-4 text-xs text-slate-500 font-medium">
+                <span>Instructor: <strong>{{ course.instructor.get_full_name|default:course.instructor.username }}</strong></span>
+                <span>&bull;</span>
+                <span>Syllabus: <strong>{{ modules.count }} Modules</strong></span>
+                <span>&bull;</span>
+                <span>Updated: {{ course.updated_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+
+        <!-- Action Box -->
+        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/80 flex flex-col justify-between w-full md:w-72">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Enrollment Status</span>
+                <div class="mt-2">
+                    {% if is_enrolled %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        ✓ Enrolled ({{ enrollment.progress_percentage }}% Complete)
+                    </span>
+                    {% else %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
+                        Open for Registration
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-6">
+                {% if is_enrolled %}
+                <a href="{% url 'course_player' course.id %}" class="w-full text-center bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-xl text-xs transition shadow-lg shadow-indigo-600/30 block">
+                    Launch Course Player →
+                </a>
+                {% else %}
+                <form method="POST" action="{% url 'enroll_course' course.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-xl text-xs transition shadow-md block">
+                        Enroll in Course
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Curriculum Modules Breakdown -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Curriculum Syllabus & Modules</h2>
+                <p class="text-xs text-slate-500 mt-1">Structured modules designed to impart hands-on capability building.</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-400">{{ modules.count }} Chapters</span>
+        </div>
+
+        <div class="space-y-4">
+            {% for module in modules %}
+            <div class="p-4 rounded-xl border border-slate-200/90 hover:border-indigo-300 transition-colors flex items-start justify-between bg-slate-50/50">
+                <div class="space-y-1">
+                    <div class="flex items-center space-x-2">
+                        <span class="h-6 w-6 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold">
+                            {{ module.order }}
+                        </span>
+                        <h3 class="text-sm font-bold text-slate-900">{{ module.title }}</h3>
+                        {% if module.quiz %}
+                        <span class="bg-violet-100 text-violet-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                            Quiz Included
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-slate-500 pl-8 line-clamp-1">{{ module.content|truncatechars:120 }}</p>
+                </div>
+                <div class="text-xs font-medium text-slate-400 whitespace-nowrap pl-4">
+                    ⏱ {{ module.estimated_duration }} mins
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-8 text-slate-400 text-xs">
+                No syllabus modules have been uploaded for this course yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

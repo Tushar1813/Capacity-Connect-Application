@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # 1. MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: capacity_connect_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: capacity_connect_db
+      MYSQL_USER: cc_user
+      MYSQL_PASSWORD: cc_secure_password_2026
+      MYSQL_ROOT_PASSWORD: cc_root_secure_password_2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - capacity_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcc_root_secure_password_2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # 2. Django Web Application Service
+  web:
+    build: .
+    container_name: capacity_connect_web
+    restart: unless-stopped
+    command: >
+      sh -c "while ! nc -z db 3306; do
+               echo 'Waiting for MySQL database to become available...';
+               sleep 2;
+             done;
+             echo 'MySQL is available! Applying database migrations...';
+             python manage.py migrate;
+             python seed_data.py;
+             echo 'Starting Gunicorn WSGI HTTP server...';
+             gunicorn --bind 0.0.0.0:8000 --workers 3 --timeout 120 capacity_connect.wsgi:application"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - USE_MYSQL=True
+      - MYSQL_DATABASE=capacity_connect_db
+      - MYSQL_USER=cc_user
+      - MYSQL_PASSWORD=cc_secure_password_2026
+      - MYSQL_HOST=db
+      - MYSQL_PORT=3306
+      - DEBUG=True
+      - ALLOWED_HOSTS=*
+      - DJANGO_SECRET_KEY=django-insecure-docker-compose-production-evaluation-key
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - capacity_net
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  capacity_net:
+    driver: bridge

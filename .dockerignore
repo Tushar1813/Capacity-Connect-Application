@@ -1,0 +1,26 @@
+# Virtual Environment & Python bytecode
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local Database & Secrets
+*.sqlite3
+db.sqlite3
+.env
+
+# Git & CI/CD
+.git/
+.github/
+
+# Infrastructure as Code folders not needed inside web container
+terraform/
+puppet/
+
+# Documentation & Academic Report Artifacts
+*.md
+*.html
+*.pdf
+lpu_logo.png
