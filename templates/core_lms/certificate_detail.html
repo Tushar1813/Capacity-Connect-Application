@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate {{ certificate.certificate_code }} | Capacity Connect{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6 my-4">
+
+    <div class="bg-white rounded-3xl p-8 sm:p-12 border-4 border-indigo-900/90 shadow-2xl text-center space-y-6 relative overflow-hidden">
+        <div class="space-y-2">
+            <div class="h-12 w-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white flex items-center justify-center font-black text-xl mx-auto shadow-lg">
+                CC
+            </div>
+            <span class="block text-xs font-black uppercase tracking-[0.25em] text-indigo-600 pt-2">
+                Verified Digital Credential
+            </span>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight">Certificate of Mastery</h1>
+        </div>
+
+        <p class="text-sm text-slate-500">This certifies that</p>
+        <div class="text-2xl sm:text-3xl font-extrabold text-indigo-950 border-b-2 border-indigo-100 pb-3 inline-block px-8">
+            {{ certificate.user.get_full_name|default:certificate.user.username }}
+        </div>
+
+        <p class="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+            has successfully fulfilled all syllabus modules, graded assessments, and technical benchmarks for
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 max-w-xl mx-auto">
+            <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider">{{ certificate.course.code }}</div>
+            <div class="text-lg font-black text-slate-900 mt-1">{{ certificate.course.title }}</div>
+            <div class="text-xs text-slate-500 mt-1">{{ certificate.course.get_category_display }} &bull; {{ certificate.course.get_level_display }}</div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 border-t border-slate-200 gap-4">
+            <div class="text-left">
+                <div>Issued On: <strong class="text-slate-800">{{ certificate.issued_at|date:"F d, Y" }}</strong></div>
+                <div>Verification Code: <code class="font-mono font-bold text-indigo-700">{{ certificate.certificate_code }}</code></div>
+            </div>
+            <div class="text-right">
+                <div>Final Completion Index: <strong class="text-emerald-700">{{ certificate.final_score }}%</strong></div>
+                <div>Capacity Connect Academic &amp; Cloud LMS</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-center space-x-3 print:hidden">
+        <button onclick="window.print()" class="bg-slate-900 hover:bg-indigo-600 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-md">
+            🖨 Print / Save Certificate PDF
+        </button>
+        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 border border-slate-300 bg-white text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition">
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}

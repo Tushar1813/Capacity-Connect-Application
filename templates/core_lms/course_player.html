@@ -18,13 +18,20 @@
             <h1 class="text-lg font-bold text-slate-900 mt-1">{{ course.title }}</h1>
         </div>
 
-        <div class="w-full md:w-64 space-y-1">
-            <div class="flex justify-between text-xs font-bold text-slate-700">
-                <span>Course Progress</span>
-                <span class="text-indigo-600">{{ progress_percentage }}%</span>
-            </div>
-            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2 rounded-full transition-all duration-300" style="width: {{ progress_percentage }}%"></div>
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto">
+            {% if certificate %}
+            <a href="{% url 'certificate_detail' certificate.certificate_code %}" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition">
+                🏅 View Certificate
+            </a>
+            {% endif %}
+            <div class="w-full sm:w-56 space-y-1">
+                <div class="flex justify-between text-xs font-bold text-slate-700">
+                    <span>Verified Progress</span>
+                    <span class="text-indigo-600">{{ progress_percentage }}%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2 rounded-full transition-all duration-300" style="width: {{ progress_percentage }}%"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -32,90 +39,196 @@
     <!-- Main Two-Column Reader Interface -->
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
 
-        <!-- Left Column: Module Chapter List -->
+        <!-- Left Column: Module Chapter List with Exact Completion Badges -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 lg:col-span-1">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-2">Course Modules</h2>
-            <nav class="space-y-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-2">Curriculum Chapters</h2>
+            <nav class="space-y-1.5">
                 {% for mod in modules %}
-                <a href="?module_id={{ mod.id }}" class="flex items-center space-x-3 p-3 rounded-xl text-xs font-medium transition-all {% if mod.id == current_module.id %}bg-indigo-600 text-white shadow-md shadow-indigo-600/30{% else %}text-slate-700 hover:bg-slate-50{% endif %}">
-                    <span class="h-6 w-6 rounded-full flex items-center justify-center font-bold text-[10px] {% if mod.id == current_module.id %}bg-white/20 text-white{% else %}bg-slate-100 text-slate-600{% endif %}">
-                        {{ mod.order }}
-                    </span>
-                    <span class="truncate flex-1">{{ mod.title }}</span>
+                <a href="?module_id={{ mod.id }}" class="flex items-center justify-between p-3 rounded-xl text-xs font-medium transition-all {% if mod.id == current_module.id %}bg-indigo-600 text-white shadow-md shadow-indigo-600/30{% else %}text-slate-700 hover:bg-slate-50{% endif %}">
+                    <div class="flex items-center space-x-2.5 truncate">
+                        <span class="h-6 w-6 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 {% if mod.id in completed_module_ids %}bg-emerald-500 text-white{% elif mod.id == current_module.id %}bg-white/20 text-white{% else %}bg-slate-100 text-slate-600{% endif %}">
+                            {% if mod.id in completed_module_ids %}✓{% else %}{{ mod.order }}{% endif %}
+                        </span>
+                        <span class="truncate">{{ mod.title }}</span>
+                    </div>
                 </a>
                 {% endfor %}
             </nav>
         </div>
 
-        <!-- Right Column: Interactive Reading & Quiz Workspace -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-8 lg:col-span-3">
+        <!-- Right Column: Instructional Material + Real Quiz + Hands-On Lab + Notes -->
+        <div class="space-y-6 lg:col-span-3">
 
-            <!-- Active Module Header -->
-            <div class="border-b border-slate-100 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Module {{ current_module.order }}</span>
-                    <h2 class="text-2xl font-black text-slate-900 mt-1">{{ current_module.title }}</h2>
-                </div>
-                <div class="flex items-center space-x-2 text-xs text-slate-500 font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
-                    <span>⏱ Estimated Duration:</span>
-                    <strong>{{ current_module.estimated_duration }} minutes</strong>
-                </div>
-            </div>
-
-            <!-- Instructional Content Body -->
-            <div class="prose max-w-none text-slate-700 text-sm leading-relaxed space-y-4">
-                {{ current_module.content|linebreaks }}
-            </div>
-
-            <!-- Interactive Knowledge Check / Quiz Box -->
-            {% if quiz %}
-            <div class="mt-8 bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl p-6 border border-indigo-200/80 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                        <span class="text-lg">📝</span>
-                        <h3 class="text-sm font-bold text-slate-900">{{ quiz.title }}</h3>
+            <!-- Main Module Content -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-100 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Module {{ current_module.order }}</span>
+                            {% if is_module_completed %}
+                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">✓ Completed</span>
+                            {% endif %}
+                        </div>
+                        <h2 class="text-2xl font-black text-slate-900 mt-1">{{ current_module.title }}</h2>
                     </div>
-                    <span class="bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                        Pass Mark: {{ quiz.passing_score }}%
-                    </span>
-                </div>
-                <p class="text-xs text-slate-600">
-                    Verify your learning outcomes before marking this module complete. This evaluation records towards your organizational competency score matrix.
-                </p>
-
-                <!-- Sample Knowledge Check Questions -->
-                <div class="bg-white p-4 rounded-xl border border-indigo-100 text-xs space-y-3">
-                    <span class="font-bold text-slate-800">Knowledge Check:</span>
-                    <p class="text-slate-600">Which core tenet of DevOps and configuration management prevents server state drift?</p>
-                    <div class="space-y-1.5 pl-2 text-slate-700 font-medium">
-                        <label class="flex items-center space-x-2 cursor-pointer">
-                            <input type="radio" name="demo_q1" checked class="text-indigo-600">
-                            <span>Declarative Idempotency (enforced via Puppet Master-Agent state convergence)</span>
-                        </label>
-                        <label class="flex items-center space-x-2 cursor-pointer">
-                            <input type="radio" name="demo_q1" class="text-indigo-600">
-                            <span>Ad-hoc manual SSH terminal patching</span>
-                        </label>
+                    <div class="text-xs text-slate-500 font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+                        ⏱ Est. <strong>{{ current_module.estimated_duration }} mins</strong>
                     </div>
                 </div>
-            </div>
-            {% endif %}
 
-            <!-- Navigation Controls & Completion Trigger -->
-            <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex space-x-2">
-                    {% if prev_module %}
-                    <a href="?module_id={{ prev_module.id }}" class="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold rounded-xl transition">
-                        ← Previous Chapter
-                    </a>
+                <div class="prose max-w-none text-slate-700 text-sm leading-relaxed space-y-4">
+                    {{ current_module.content|linebreaks }}
+                </div>
+
+                <!-- Interactive Graded Quiz -->
+                {% if quiz %}
+                <div class="mt-6 bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl p-6 border border-indigo-200/80 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-lg">📝</span>
+                            <h3 class="text-sm font-bold text-slate-900">{{ quiz.title }}</h3>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            {% if latest_attempt %}
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full {% if latest_attempt.passed %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                Last Score: {{ latest_attempt.score_percentage }}%
+                            </span>
+                            {% endif %}
+                            <span class="bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">
+                                Pass: {{ quiz.passing_score }}%
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if quiz_feedback %}
+                    <div class="space-y-2">
+                        {% for fb in quiz_feedback %}
+                        <div class="p-3 rounded-xl border text-xs {% if fb.is_correct %}bg-emerald-50 border-emerald-200 text-emerald-900{% else %}bg-rose-50 border-rose-200 text-rose-900{% endif %}">
+                            <div class="font-bold">{% if fb.is_correct %}✓ Correct:{% else %}✕ Review:{% endif %} {{ fb.prompt }}</div>
+                            {% if not fb.is_correct %}
+                            <div class="mt-1">Expected answer: <strong>{{ fb.correct_text }}</strong></div>
+                            {% endif %}
+                            {% if fb.explanation %}
+                            <div class="mt-1 text-[11px] opacity-90">{{ fb.explanation }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if quiz_questions %}
+                    <form method="POST" action="{% url 'submit_quiz' course.id current_module.id %}" class="space-y-4">
+                        {% csrf_token %}
+                        {% for question in quiz_questions %}
+                        <div class="bg-white p-4 rounded-xl border border-indigo-100 text-xs space-y-2.5">
+                            <div class="font-bold text-slate-900">{{ forloop.counter }}. {{ question.prompt }}</div>
+                            <div class="space-y-1.5 pl-1">
+                                {% for choice in question.choices.all %}
+                                <label class="flex items-center space-x-2 cursor-pointer text-slate-700 hover:text-indigo-700">
+                                    <input type="radio" name="question_{{ question.id }}" value="{{ choice.id }}" required class="text-indigo-600 focus:ring-indigo-500">
+                                    <span>{{ choice.text }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-md">
+                            Grade & Verify Quiz →
+                        </button>
+                    </form>
                     {% endif %}
                 </div>
+                {% endif %}
 
-                <div class="flex items-center space-x-3 w-full sm:w-auto">
-                    <a href="{% url 'complete_module' course.id current_module.id %}" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-md flex items-center justify-center space-x-2">
-                        <span>✓ Mark Module Completed</span>
-                        {% if next_module %}<span>& Next →</span>{% endif %}
-                    </a>
+                <!-- Hands-On Scenario Lab Challenge -->
+                {% if lab_challenge %}
+                <div class="mt-6 bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-cyan-400">
+                                🧪 Hands-On Scenario Lab &bull; {{ lab_challenge.get_difficulty_display }} (+{{ lab_challenge.xp_reward }} XP)
+                            </span>
+                            <h3 class="text-base font-bold text-white mt-0.5">{{ lab_challenge.title }}</h3>
+                        </div>
+                        {% if lab_submission %}
+                        <span class="px-3 py-1 rounded-full text-[11px] font-bold {% if lab_submission.status == 'verified' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/40{% else %}bg-amber-500/20 text-amber-300 border border-amber-500/40{% endif %}">
+                            {{ lab_submission.get_status_display }} ({{ lab_submission.score_percentage }}%)
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-xs text-slate-300 leading-relaxed">{{ lab_challenge.scenario }}</p>
+
+                    {% if lab_challenge.starter_code %}
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-cyan-200 overflow-x-auto">{{ lab_challenge.starter_code }}</pre>
+                    {% endif %}
+
+                    {% if lab_submission.feedback %}
+                    <div class="p-3 rounded-xl bg-white/10 border border-white/15 text-xs text-cyan-100">
+                        <strong>Automated Verifier:</strong> {{ lab_submission.feedback }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'submit_lab' course.id current_module.id %}" class="space-y-3">
+                        {% csrf_token %}
+                        {{ lab_form.submission_text }}
+                        <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs transition">
+                            Verify Engineering Solution
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+
+                <!-- Navigation Controls & Completion Trigger -->
+                <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        {% if prev_module %}
+                        <a href="?module_id={{ prev_module.id }}" class="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold rounded-xl transition inline-block">
+                            ← Previous Chapter
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex items-center space-x-3 w-full sm:w-auto">
+                        <a href="{% url 'complete_module' course.id current_module.id %}" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-md flex items-center justify-center space-x-2">
+                            <span>{% if is_module_completed %}✓ Completed (Continue){% else %}✓ Mark Module Completed{% endif %}</span>
+                            {% if next_module %}<span>& Next →</span>{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peer Study Notes & Collaborative Troubleshooting -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Peer Study Notes & Complex Takeaways</h3>
+                        <p class="text-[11px] text-slate-500">Share troubleshooting tips or insights with peers following this module (+10 XP).</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'add_module_note' course.id current_module.id %}" class="space-y-2.5">
+                    {% csrf_token %}
+                    {{ note_form.content }}
+                    <button type="submit" class="bg-slate-900 hover:bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition">
+                        Post Note →
+                    </button>
+                </form>
+
+                <div class="space-y-2.5 pt-2">
+                    {% for note in module_notes %}
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+                        <div class="flex items-center justify-between">
+                            <a href="{% url 'peer_profile' note.author.username %}" class="font-bold text-indigo-700 hover:underline">
+                                @{{ note.author.username }}
+                            </a>
+                            <span class="text-[10px] text-slate-400">{{ note.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                        <p class="text-slate-700">{{ note.content }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-xs text-slate-400">No peer notes on this chapter yet—be the first to share a tip!</p>
+                    {% endfor %}
                 </div>
             </div>
 

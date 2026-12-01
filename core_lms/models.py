@@ -2,15 +2,17 @@
 Data Models for Capacity Connect LMS.
 
 Covers:
-- Course: Central capacity-building curriculum
-- Module: Sequential instructional units within a course
-- Quiz: Knowledge checks attached to modules
-- Enrollment: Learner enrollment state & progress tracking
-- CompetencyScore: Multi-dimensional skill assessments
-- KnowledgeArticle: Knowledge Hub publications & playbooks
+- Core LMS: Course, Module, Quiz, Enrollment, CompetencyScore, KnowledgeArticle
+- Predictive Tracks & Profiles: CareerTrack, LearnerProfile, PeerFollow
+- Interactive Learning & Verification: ModuleProgress, QuizQuestion, QuizChoice,
+  QuizAttempt, LabChallenge, LabSubmission, ModuleNote, Certificate
 """
 
+import uuid
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.contrib.auth.models import User
 from django.utils.text import slugify
 
@@ -198,3 +200,297 @@ class KnowledgeArticle(models.Model):
 
     def __str__(self):
         return f"[{self.get_category_display()}] {self.title}"
+
+
+class CareerTrack(models.Model):
+    """
+    Target role skill profile used by the Predictive Trajectory & Skill-Gap Advisor.
+    """
+    title = models.CharField(max_length=150, unique=True)
+    slug = models.SlugField(max_length=160, unique=True, blank=True)
+    tagline = models.CharField(max_length=160, blank=True)
+    description = models.TextField()
+    target_cloud_devops = models.PositiveIntegerField(default=85)
+    target_software_eng = models.PositiveIntegerField(default=75)
+    target_agile_delivery = models.PositiveIntegerField(default=75)
+    target_data_literacy = models.PositiveIntegerField(default=70)
+    target_cybersecurity = models.PositiveIntegerField(default=80)
+
+    class Meta:
+        ordering = ['title']
+        verbose_name = "Career Track Benchmark"
+        verbose_name_plural = "Career Track Benchmarks"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def target_vector(self):
+        """Return target thresholds keyed by CompetencyScore dimension keys."""
+        return {
+            'cloud_devops': self.target_cloud_devops,
+            'software_eng': self.target_software_eng,
+            'agile_delivery': self.target_agile_delivery,
+            'data_literacy': self.target_data_literacy,
+            'cybersecurity': self.target_cybersecurity,
+        }
+
+    def __str__(self):
+        return self.title
+
+
+class LearnerProfile(models.Model):
+    """
+    Extended learner/mentor profile supporting XP, streaks, career goals, and peer visibility.
+    """
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    headline = models.CharField(max_length=160, default="Digital Capacity Builder")
+    bio = models.TextField(blank=True)
+    target_track = models.ForeignKey(
+        CareerTrack,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='aspirants'
+    )
+    primary_focus = models.CharField(
+        max_length=50,
+        choices=CompetencyScore.COMPETENCY_DIMENSIONS,
+        default='cloud_devops'
+    )
+    xp_points = models.PositiveIntegerField(default=100)
+    streak_days = models.PositiveIntegerField(default=1)
+    weekly_goal_modules = models.PositiveIntegerField(default=3)
+    is_public = models.BooleanField(default=True, help_text="Show profile in Cohort Network & Leaderboard")
+    mentor_badge = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-xp_points']
+        verbose_name = "Learner Profile"
+        verbose_name_plural = "Learner Profiles"
+
+    @property
+    def tier_title(self):
+        """Return learner rank label derived from cumulative XP."""
+        if self.xp_points >= 1200:
+            return "Principal Architect"
+        if self.xp_points >= 700:
+            return "Senior Practitioner"
+        if self.xp_points >= 300:
+            return "Systems Builder"
+        return "Rising Learner"
+
+    def __str__(self):
+        return f"{self.user.username} ({self.tier_title})"
+
+
+class PeerFollow(models.Model):
+    """
+    Directed learner-to-peer/mentor follow relationship for social benchmarking.
+    """
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name='following_relations')
+    following = models.ForeignKey(User, on_delete=models.CASCADE, related_name='follower_relations')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('follower', 'following')
+        ordering = ['-created_at']
+        verbose_name = "Peer Follow"
+        verbose_name_plural = "Peer Follows"
+
+    def clean(self):
+        if self.follower_id and self.follower_id == self.following_id:
+            raise ValidationError("A learner cannot follow their own profile.")
+
+    def __str__(self):
+        return f"{self.follower.username} -> {self.following.username}"
+
+
+class ModuleProgress(models.Model):
+    """
+    Exact per-module completion & quiz verification state per learner.
+    """
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='module_progress')
+    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='learner_progress')
+    completed = models.BooleanField(default=False)
+    quiz_passed = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ('user', 'module')
+        ordering = ['module__order']
+        verbose_name = "Module Progress"
+        verbose_name_plural = "Module Progress Records"
+
+    def __str__(self):
+        state = "Completed" if self.completed else "Active"
+        return f"{self.user.username} - {self.module.title} ({state})"
+
+
+class QuizQuestion(models.Model):
+    """
+    Individual multiple-choice evaluation prompt belonging to a module Quiz.
+    """
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='questions')
+    prompt = models.TextField()
+    explanation = models.TextField(blank=True, help_text="Displayed after submission for adaptive feedback")
+    order = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ['quiz', 'order', 'id']
+        verbose_name = "Quiz Question"
+        verbose_name_plural = "Quiz Questions"
+
+    def __str__(self):
+        return f"{self.quiz.title} - Q{self.order}"
+
+
+class QuizChoice(models.Model):
+    """
+    Answer option for a QuizQuestion.
+    """
+    question = models.ForeignKey(QuizQuestion, on_delete=models.CASCADE, related_name='choices')
+    text = models.CharField(max_length=300)
+    is_correct = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['id']
+        verbose_name = "Quiz Choice"
+        verbose_name_plural = "Quiz Choices"
+
+    def __str__(self):
+        mark = "✓" if self.is_correct else "·"
+        return f"[{mark}] {self.text[:60]}"
+
+
+class QuizAttempt(models.Model):
+    """
+    Historical record of graded quiz submissions per learner.
+    """
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='quiz_attempts')
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='attempts')
+    score_percentage = models.DecimalField(max_digits=5, decimal_places=2)
+    correct_count = models.PositiveIntegerField(default=0)
+    total_count = models.PositiveIntegerField(default=0)
+    passed = models.BooleanField(default=False)
+    attempted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-attempted_at']
+        verbose_name = "Quiz Attempt"
+        verbose_name_plural = "Quiz Attempts"
+
+    def __str__(self):
+        return f"{self.user.username} - {self.quiz.title}: {self.score_percentage}%"
+
+
+class LabChallenge(models.Model):
+    """
+    Hands-on architecture or DevOps scenario task attached to complex modules.
+    """
+    DIFFICULTY_CHOICES = [
+        ('intermediate', 'Intermediate'),
+        ('advanced', 'Advanced'),
+        ('expert', 'Expert'),
+    ]
+
+    module = models.OneToOneField(Module, on_delete=models.CASCADE, related_name='lab_challenge')
+    title = models.CharField(max_length=200)
+    scenario = models.TextField()
+    starter_code = models.TextField(blank=True)
+    validation_keywords = models.CharField(
+        max_length=350,
+        help_text="Comma-separated technical terms checked by the automated lab verifier"
+    )
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default='advanced')
+    xp_reward = models.PositiveIntegerField(default=75)
+
+    class Meta:
+        verbose_name = "Scenario Lab Challenge"
+        verbose_name_plural = "Scenario Lab Challenges"
+
+    def __str__(self):
+        return f"Lab: {self.title} ({self.module.course.code})"
+
+
+class LabSubmission(models.Model):
+    """
+    Learner submission and automated/mentor verification record for a LabChallenge.
+    """
+    STATUS_CHOICES = [
+        ('pending', 'Pending Review'),
+        ('verified', 'Verified'),
+        ('needs_revision', 'Needs Revision'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='lab_submissions')
+    challenge = models.ForeignKey(LabChallenge, on_delete=models.CASCADE, related_name='submissions')
+    submission_text = models.TextField()
+    score_percentage = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    feedback = models.TextField(blank=True)
+    submitted_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'challenge')
+        ordering = ['-submitted_at']
+        verbose_name = "Lab Submission"
+        verbose_name_plural = "Lab Submissions"
+
+    def __str__(self):
+        return f"{self.user.username} - {self.challenge.title} ({self.status})"
+
+
+class ModuleNote(models.Model):
+    """
+    Peer study notes & troubleshooting tips posted on complex learning modules.
+    """
+    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='notes')
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='module_notes')
+    content = models.TextField(max_length=600)
+    is_pinned = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_pinned', '-created_at']
+        verbose_name = "Module Note"
+        verbose_name_plural = "Module Notes"
+
+    def __str__(self):
+        return f"Note by {self.author.username} on {self.module.title}"
+
+
+class Certificate(models.Model):
+    """
+    Verifiable completion credential generated automatically when a course hits 100%.
+    """
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='certificates')
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='certificates')
+    certificate_code = models.CharField(max_length=32, unique=True, blank=True)
+    final_score = models.DecimalField(max_digits=5, decimal_places=2, default=100.00)
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'course')
+        ordering = ['-issued_at']
+        verbose_name = "Completion Certificate"
+        verbose_name_plural = "Completion Certificates"
+
+    def save(self, *args, **kwargs):
+        if not self.certificate_code:
+            token = uuid.uuid4().hex[:8].upper()
+            self.certificate_code = f"CC-2026-{token}"
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.certificate_code} ({self.user.username} - {self.course.code})"
+
+
+@receiver(post_save, sender=User)
+def ensure_learner_profile(sender, instance, created, raw=False, **kwargs):
+    """Ensure every newly created User receives an active LearnerProfile."""
+    if raw or not created:
+        return
+    LearnerProfile.objects.get_or_create(user=instance)

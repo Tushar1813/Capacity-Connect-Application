@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Peer Network & Leaderboard | Capacity Connect{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header & Domain Filter -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-cyan-700">Collaborative Benchmarking & Mentorship</span>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Cohort Network & Top Performers</h1>
+            <p class="text-xs text-slate-500 mt-1">
+                Discover high-scoring peers in your weak competency areas, follow them, and mirror their learning pathways.
+            </p>
+        </div>
+
+        <form method="GET" action="{% url 'peer_network' %}" class="flex flex-wrap items-center gap-2 text-xs">
+            <select name="domain" class="px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:ring-2 focus:ring-indigo-500 font-medium">
+                <option value="">All Skill Domains</option>
+                {% for key, val in domain_choices %}
+                <option value="{{ key }}" {% if selected_domain == key %}selected{% endif %}>{{ val }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="bg-slate-900 hover:bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl transition">
+                Filter
+            </button>
+            {% if selected_domain %}
+            <a href="{% url 'peer_network' %}" class="px-3 py-2 border border-slate-300 text-slate-600 hover:bg-slate-100 rounded-xl font-bold transition">
+                Reset
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Gap-Matched Suggested Mentors -->
+    {% if suggested_peers %}
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 shadow-lg border border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">Smart Mentorship Matching</span>
+                <h2 class="text-lg font-bold">Recommended Peers to Follow Based on Your Skill Gaps</h2>
+            </div>
+            <span class="text-xs text-slate-300">Currently following: <strong>{{ following_count }}</strong> peer{{ following_count|pluralize }}</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {% for match in suggested_peers %}
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-cyan-300">{{ match.weak_match_score }}% Skill Match</span>
+                        {% if match.profile.mentor_badge %}
+                        <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">Mentor</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-sm font-extrabold text-white">{{ match.user.get_full_name|default:match.user.username }}</h3>
+                    <p class="text-[11px] text-slate-300">{{ match.profile.headline }}</p>
+                    <div class="text-[10px] text-indigo-200 font-semibold">Focus: {{ match.profile.get_primary_focus_display }}</div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+                    <a href="{% url 'peer_profile' match.user.username %}" class="text-cyan-300 hover:underline font-bold">
+                        Inspect Blueprint →
+                    </a>
+                    <form method="POST" action="{% url 'toggle_follow' match.user.username %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'peer_network' %}">
+                        <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-3 py-1 rounded-lg transition">
+                            + Follow
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Full Cohort Leaderboard -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Active Cohort Leaderboard</h2>
+            <span class="text-xs text-slate-400">Ranked by Avg Competency &amp; Verified XP</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+                        <th class="py-3.5 px-4">Rank</th>
+                        <th class="py-3.5 px-4">Learner / Mentor</th>
+                        <th class="py-3.5 px-4">Specialty &amp; Goal</th>
+                        <th class="py-3.5 px-4 text-center">Avg Index</th>
+                        <th class="py-3.5 px-4 text-center">XP &amp; Certs</th>
+                        <th class="py-3.5 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in leaderboard %}
+                    <tr class="hover:bg-slate-50/70 transition {% if item.is_self %}bg-indigo-50/40{% endif %}">
+                        <td class="py-3.5 px-4 font-black text-slate-700">#{{ forloop.counter }}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center space-x-2.5">
+                                <div class="h-8 w-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">
+                                    {{ item.user.username|make_list|first|upper }}
+                                </div>
+                                <div>
+                                    <a href="{% url 'peer_profile' item.user.username %}" class="font-bold text-slate-900 hover:text-indigo-600">
+                                        {{ item.user.get_full_name|default:item.user.username }}
+                                    </a>
+                                    <div class="text-[11px] text-slate-500">
+                                        @{{ item.user.username }}
+                                        {% if item.profile.mentor_badge %}
+                                        <span class="ml-1 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">Mentor</span>
+                                        {% endif %}
+                                        {% if item.is_self %}
+                                        <span class="ml-1 px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">You</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-800">{{ item.profile.get_primary_focus_display }}</div>
+                            <div class="text-[11px] text-slate-500">{{ item.profile.target_track.title|default:"General Capability" }}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full font-bold {% if item.avg_competency >= 85 %}bg-emerald-100 text-emerald-800{% elif item.avg_competency >= 65 %}bg-indigo-100 text-indigo-800{% else %}bg-slate-100 text-slate-700{% endif %}">
+                                {{ item.avg_competency }}%
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="font-bold text-slate-900">{{ item.profile.xp_points }} XP</div>
+                            <div class="text-[10px] text-slate-500">{{ item.completed_count }} done &bull; {{ item.cert_count }} cert{{ item.cert_count|pluralize }}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
+                            <a href="{% url 'peer_profile' item.user.username %}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold transition">
+                                Path
+                            </a>
+                            {% if not item.is_self %}
+                            <form method="POST" action="{% url 'toggle_follow' item.user.username %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'peer_network' %}">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg font-bold transition {% if item.is_following %}bg-slate-200 hover:bg-rose-100 text-slate-700 hover:text-rose-700{% else %}bg-indigo-600 hover:bg-indigo-500 text-white{% endif %}">
+                                    {% if item.is_following %}Following ✓{% else %}Follow{% endif %}
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

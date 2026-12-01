@@ -9,7 +9,25 @@ Provides customized ModelAdmin interfaces with:
 """
 
 from django.contrib import admin
-from .models import Course, Module, Quiz, Enrollment, CompetencyScore, KnowledgeArticle
+from .models import (
+    Course,
+    Module,
+    Quiz,
+    Enrollment,
+    CompetencyScore,
+    KnowledgeArticle,
+    CareerTrack,
+    LearnerProfile,
+    PeerFollow,
+    ModuleProgress,
+    QuizQuestion,
+    QuizChoice,
+    QuizAttempt,
+    LabChallenge,
+    LabSubmission,
+    ModuleNote,
+    Certificate,
+)
 
 
 class ModuleInline(admin.StackedInline):
@@ -77,3 +95,77 @@ class KnowledgeArticleAdmin(admin.ModelAdmin):
     search_fields = ('title', 'summary', 'content', 'tags', 'author__username')
     prepopulated_fields = {'slug': ('title',)}
     ordering = ('-created_at',)
+
+
+@admin.register(CareerTrack)
+class CareerTrackAdmin(admin.ModelAdmin):
+    list_display = (
+        'title',
+        'target_cloud_devops',
+        'target_software_eng',
+        'target_agile_delivery',
+        'target_data_literacy',
+        'target_cybersecurity',
+    )
+    prepopulated_fields = {'slug': ('title',)}
+
+
+@admin.register(LearnerProfile)
+class LearnerProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'headline', 'target_track', 'xp_points', 'streak_days', 'mentor_badge', 'is_public')
+    list_filter = ('target_track', 'mentor_badge', 'is_public')
+    search_fields = ('user__username', 'headline', 'bio')
+
+
+@admin.register(PeerFollow)
+class PeerFollowAdmin(admin.ModelAdmin):
+    list_display = ('follower', 'following', 'created_at')
+    search_fields = ('follower__username', 'following__username')
+
+
+@admin.register(ModuleProgress)
+class ModuleProgressAdmin(admin.ModelAdmin):
+    list_display = ('user', 'module', 'completed', 'quiz_passed', 'completed_at')
+    list_filter = ('completed', 'quiz_passed')
+
+
+class QuizChoiceInline(admin.TabularInline):
+    model = QuizChoice
+    extra = 3
+
+
+@admin.register(QuizQuestion)
+class QuizQuestionAdmin(admin.ModelAdmin):
+    list_display = ('quiz', 'order', 'prompt')
+    list_filter = ('quiz',)
+    inlines = [QuizChoiceInline]
+
+
+@admin.register(QuizAttempt)
+class QuizAttemptAdmin(admin.ModelAdmin):
+    list_display = ('user', 'quiz', 'score_percentage', 'passed', 'attempted_at')
+    list_filter = ('passed', 'attempted_at')
+
+
+@admin.register(LabChallenge)
+class LabChallengeAdmin(admin.ModelAdmin):
+    list_display = ('title', 'module', 'difficulty', 'xp_reward')
+    list_filter = ('difficulty',)
+
+
+@admin.register(LabSubmission)
+class LabSubmissionAdmin(admin.ModelAdmin):
+    list_display = ('user', 'challenge', 'score_percentage', 'status', 'submitted_at')
+    list_filter = ('status', 'submitted_at')
+
+
+@admin.register(ModuleNote)
+class ModuleNoteAdmin(admin.ModelAdmin):
+    list_display = ('module', 'author', 'is_pinned', 'created_at')
+    list_filter = ('is_pinned', 'created_at')
+
+
+@admin.register(Certificate)
+class CertificateAdmin(admin.ModelAdmin):
+    list_display = ('certificate_code', 'user', 'course', 'final_score', 'issued_at')
+    search_fields = ('certificate_code', 'user__username', 'course__code')

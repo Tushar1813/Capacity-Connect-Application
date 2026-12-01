@@ -15,8 +15,26 @@ from django.urls import reverse
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 
-from .models import Course, Module, Quiz, Enrollment, CompetencyScore, KnowledgeArticle
+from .models import (
+    CareerTrack,
+    Certificate,
+    CompetencyScore,
+    Course,
+    KnowledgeArticle,
+    LabChallenge,
+    LabSubmission,
+    Module,
+    ModuleNote,
+    ModuleProgress,
+    PeerFollow,
+    Quiz,
+    QuizAttempt,
+    QuizChoice,
+    QuizQuestion,
+    Enrollment,
+)
 from .forms import CourseCreateForm, ModuleCreateForm, CompetencyAssessmentForm, LearnerRegistrationForm
+from .services import generate_futuristic_recommendations
 
 
 class ModelArchitectureTests(TestCase):
@@ -65,6 +83,7 @@ class ModelArchitectureTests(TestCase):
             estimated_duration=45,
             content="Module 2 content on networking topologies."
         )
+        self.assertEqual(mod2.order, 2)
         self.assertEqual(self.course.total_modules, 2)
         modules = list(self.course.modules.all())
         self.assertEqual(modules[0].order, 1)
@@ -301,3 +320,223 @@ class ViewAndRoutingTests(TestCase):
         response = self.client.get(reverse('knowledge_hub'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'core_lms/knowledge_hub.html')
+
+
+class PredictiveAdvisorAndPeerTests(TestCase):
+    """Validates CareerTrack gap diagnostics, recommendation ranking, and peer following."""
+
+    def setUp(self):
+        self.client = Client()
+        self.track = CareerTrack.objects.create(
+            title="SecOps Architect",
+            description="Security benchmark role.",
+            target_cloud_devops=80,
+            target_software_eng=75,
+            target_agile_delivery=75,
+            target_data_literacy=70,
+            target_cybersecurity=95,
+        )
+        self.instructor = User.objects.create_user(
+            username='mentor_sec',
+            password='Password@123',
+            is_staff=True,
+        )
+        self.learner = User.objects.create_user(
+            username='learner_sam',
+            password='Password@123',
+        )
+        self.learner.profile.target_track = self.track
+        self.learner.profile.save()
+
+        self.sec_course = Course.objects.create(
+            title="Cloud Hardening & Nagios Telemetry",
+            code="CC-SEC-901",
+            category="security",
+            level="intermediate",
+            description="Practical course covering VPC hardening, HTTPS proxies, and telemetry monitoring.",
+            instructor=self.instructor,
+        )
+        Module.objects.create(
+            course=self.sec_course,
+            title="Hardening Foundations",
+            order=1,
+            estimated_duration=60,
+            content="Security foundations module.",
+        )
+
+        CompetencyScore.objects.create(
+            user=self.learner, competency_area='cybersecurity', score=50.0, remarks="Needs improvement"
+        )
+        CompetencyScore.objects.create(
+            user=self.learner, competency_area='cloud_devops', score=85.0, remarks="Strong baseline"
+        )
+        CompetencyScore.objects.create(
+            user=self.learner, competency_area='software_eng', score=75.0, remarks="Target met"
+        )
+        CompetencyScore.objects.create(
+            user=self.learner, competency_area='agile_delivery', score=75.0, remarks="Target met"
+        )
+        CompetencyScore.objects.create(
+            user=self.learner, competency_area='data_literacy', score=70.0, remarks="Target met"
+        )
+        CompetencyScore.objects.create(
+            user=self.instructor, competency_area='cybersecurity', score=96.0, remarks="Mentor level"
+        )
+
+    def test_career_track_readiness_and_recommendations(self):
+        """Weakest competency gap should drive top course and mentor recommendation."""
+        result = generate_futuristic_recommendations(self.learner)
+        diagnostics = result['diagnostics']
+        self.assertEqual(diagnostics['weakest_area']['area'], 'cybersecurity')
+        self.assertTrue(len(result['recommendations']) >= 1)
+        top_rec = result['recommendations'][0]
+        self.assertEqual(top_rec['course'], self.sec_course)
+        self.assertEqual(top_rec['mentor_match'].user, self.instructor)
+
+    def test_peer_follow_and_self_follow_guard(self):
+        """Users can follow peers, cannot self-follow, and see leaderboard on /network/."""
+        self_follow = PeerFollow(follower=self.learner, following=self.learner)
+        with self.assertRaises(ValidationError):
+            self_follow.clean()
+
+        self.client.login(username='learner_sam', password='Password@123')
+        resp = self.client.post(reverse('toggle_follow', kwargs={'username': 'mentor_sec'}))
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(PeerFollow.objects.filter(follower=self.learner, following=self.instructor).exists())
+
+        network_resp = self.client.get(reverse('peer_network'))
+        self.assertEqual(network_resp.status_code, 200)
+        self.assertContains(network_resp, 'mentor_sec')
+
+    def test_peer_profile_and_matrix_comparison(self):
+        """Peer profile blueprint and matrix comparison overlay render cleanly."""
+        self.client.login(username='learner_sam', password='Password@123')
+        peer_resp = self.client.get(reverse('peer_profile', kwargs={'username': 'mentor_sec'}))
+        self.assertEqual(peer_resp.status_code, 200)
+        self.assertTemplateUsed(peer_resp, 'core_lms/peer_profile.html')
+
+        matrix_resp = self.client.get(reverse('competency_matrix') + '?compare=mentor_sec')
+        self.assertEqual(matrix_resp.status_code, 200)
+        self.assertEqual(matrix_resp.context['compared_peer'], self.instructor)
+
+    def test_non_staff_cannot_override_competency_scores(self):
+        """Regular learners are blocked from submitting formal assessor scores."""
+        self.client.login(username='learner_sam', password='Password@123')
+        resp = self.client.post(
+            reverse('competency_matrix'),
+            {
+                'user': self.learner.id,
+                'competency_area': 'cybersecurity',
+                'score': 99.0,
+                'remarks': 'Attempting unauthorized boost across all areas.',
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        score = CompetencyScore.objects.get(user=self.learner, competency_area='cybersecurity')
+        self.assertEqual(float(score.score), 50.0)
+
+    def test_profile_settings_update(self):
+        """Learners can customize their target career track and weekly study pace."""
+        self.client.login(username='learner_sam', password='Password@123')
+        resp = self.client.post(
+            reverse('profile_settings'),
+            {
+                'headline': 'Cloud Security Specialist',
+                'target_track': self.track.id,
+                'primary_focus': 'cybersecurity',
+                'weekly_goal_modules': 5,
+                'bio': 'Focusing on Zero-Trust pipelines.',
+                'is_public': True,
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.learner.profile.refresh_from_db()
+        self.assertEqual(self.learner.profile.weekly_goal_modules, 5)
+        self.assertEqual(self.learner.profile.headline, 'Cloud Security Specialist')
+
+
+class InteractiveQuizLabAndCertificateTests(TestCase):
+    """Validates graded multi-question quizzes, scenario labs, notes, certificates, and health check."""
+
+    def setUp(self):
+        self.client = Client()
+        self.instructor = User.objects.create_user(username='prof_dev', password='Password@123', is_staff=True)
+        self.learner = User.objects.create_user(username='learner_dev', password='Password@123')
+        self.course = Course.objects.create(
+            title="Production Containers & Verification",
+            code="CC-CONT-501",
+            category="cloud_devops",
+            level="advanced",
+            description="End-to-end Docker, Compose volumes, and healthcheck probing.",
+            instructor=self.instructor,
+        )
+        self.module = Module.objects.create(
+            course=self.course,
+            title="Docker Volumes & Healthchecks",
+            order=1,
+            estimated_duration=45,
+            content="Detailed container storage instructions.",
+        )
+        self.quiz = Quiz.objects.create(
+            module=self.module,
+            title="Container Persistence Check",
+            passing_score=70,
+            total_questions=2,
+        )
+        self.q1 = QuizQuestion.objects.create(
+            quiz=self.quiz, prompt="Which option persists DB state across container restarts?", order=1
+        )
+        self.q1_right = QuizChoice.objects.create(question=self.q1, text="Named Docker volume", is_correct=True)
+        self.q1_wrong = QuizChoice.objects.create(question=self.q1, text="Container memory only", is_correct=False)
+
+        self.challenge = LabChallenge.objects.create(
+            module=self.module,
+            title="Configure Compose Healthcheck",
+            scenario="Add healthcheck and volume definitions.",
+            validation_keywords="volume, healthcheck, restart",
+            difficulty="advanced",
+            xp_reward=80,
+        )
+
+    def test_quiz_grading_boosts_score_and_issues_certificate(self):
+        """Passing the quiz updates ModuleProgress, issues Certificate at 100%, and boosts skill."""
+        self.client.login(username='learner_dev', password='Password@123')
+        fail_resp = self.client.post(
+            reverse('submit_quiz', kwargs={'course_id': self.course.id, 'module_id': self.module.id}),
+            {f'question_{self.q1.id}': self.q1_wrong.id},
+        )
+        self.assertEqual(fail_resp.status_code, 302)
+        self.assertFalse(QuizAttempt.objects.filter(user=self.learner, quiz=self.quiz, passed=True).exists())
+
+        pass_resp = self.client.post(
+            reverse('submit_quiz', kwargs={'course_id': self.course.id, 'module_id': self.module.id}),
+            {f'question_{self.q1.id}': self.q1_right.id},
+        )
+        self.assertEqual(pass_resp.status_code, 302)
+        self.assertTrue(ModuleProgress.objects.filter(user=self.learner, module=self.module, completed=True).exists())
+        cert = Certificate.objects.get(user=self.learner, course=self.course)
+        cert_page = self.client.get(reverse('certificate_detail', kwargs={'cert_code': cert.certificate_code}))
+        self.assertEqual(cert_page.status_code, 200)
+        self.assertContains(cert_page, cert.certificate_code)
+
+    def test_scenario_lab_verification_and_note_and_health(self):
+        """Lab submission verifier, peer notes, and Render /health/ probe work cleanly."""
+        self.client.login(username='learner_dev', password='Password@123')
+        short_resp = self.client.post(
+            reverse('submit_lab', kwargs={'course_id': self.course.id, 'module_id': self.module.id}),
+            {'submission_text': 'needs healthcheck volume and restart policy configured cleanly in yaml'},
+        )
+        self.assertEqual(short_resp.status_code, 302)
+        sub = LabSubmission.objects.get(user=self.learner, challenge=self.challenge)
+        self.assertEqual(sub.status, 'verified')
+
+        note_resp = self.client.post(
+            reverse('add_module_note', kwargs={'course_id': self.course.id, 'module_id': self.module.id}),
+            {'content': 'Remember to mount named volumes under /var/lib/postgresql/data.'},
+        )
+        self.assertEqual(note_resp.status_code, 302)
+        self.assertTrue(ModuleNote.objects.filter(module=self.module, author=self.learner).exists())
+
+        health = self.client.get(reverse('health_check'))
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json()['status'], 'ok')

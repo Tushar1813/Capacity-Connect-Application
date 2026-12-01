@@ -11,7 +11,15 @@ Includes ModelForms with clean() validation:
 import re
 from django import forms
 from django.contrib.auth.models import User
-from .models import Course, Module, CompetencyScore, KnowledgeArticle, Enrollment
+from .models import (
+    CompetencyScore,
+    Course,
+    KnowledgeArticle,
+    LabSubmission,
+    LearnerProfile,
+    Module,
+    ModuleNote,
+)
 
 
 class CourseCreateForm(forms.ModelForm):
@@ -133,7 +141,7 @@ class CompetencyAssessmentForm(forms.ModelForm):
         if score is not None:
             if score < 0 or score > 100:
                 self.add_error('score', "Competency score must reside between 0.00 and 100.00 percentage points.")
-            
+
             # If score is below 60, require corrective remarks
             if score < 60 and (not remarks or len(remarks.strip()) < 15):
                 self.add_error('remarks', "For assessments below 60%, constructive development feedback of at least 15 characters is mandatory.")
@@ -180,7 +188,6 @@ class KnowledgeArticleForm(forms.ModelForm):
         if not tags:
             raise forms.ValidationError("Please provide at least one relevant keyword tag.")
         return tags
-
 
 
 class LearnerRegistrationForm(forms.ModelForm):
@@ -269,3 +276,75 @@ class LearnerRegistrationForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
+
+class LearnerProfileForm(forms.ModelForm):
+    """Form allowing learners to pick their target Career Track and weekly study velocity."""
+    class Meta:
+        model = LearnerProfile
+        fields = ['headline', 'target_track', 'primary_focus', 'weekly_goal_modules', 'bio', 'is_public']
+        widgets = {
+            'headline': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+                'placeholder': 'e.g., Aspiring Cloud & DevOps Architect'
+            }),
+            'target_track': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs'
+            }),
+            'primary_focus': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs'
+            }),
+            'weekly_goal_modules': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+                'min': 1,
+                'max': 20
+            }),
+            'bio': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+                'rows': 3,
+                'placeholder': 'Share your engineering interests so peers can collaborate...'
+            }),
+            'is_public': forms.CheckboxInput(attrs={
+                'class': 'h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded'
+            }),
+        }
+
+
+class LabSubmissionForm(forms.ModelForm):
+    """Form for submitting scenario lab engineering responses."""
+    class Meta:
+        model = LabSubmission
+        fields = ['submission_text']
+        widgets = {
+            'submission_text': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono text-xs bg-slate-950 text-emerald-300',
+                'rows': 6,
+                'placeholder': 'Write your architectural fix, CLI commands, or manifest snippet here...'
+            }),
+        }
+
+    def clean_submission_text(self):
+        text = self.cleaned_data.get('submission_text', '').strip()
+        if len(text) < 20:
+            raise forms.ValidationError("Please provide at least 20 characters describing your solution.")
+        return text
+
+
+class ModuleNoteForm(forms.ModelForm):
+    """Form for learners and mentors to post study tips on a module."""
+    class Meta:
+        model = ModuleNote
+        fields = ['content']
+        widgets = {
+            'content': forms.Textarea(attrs={
+                'class': 'w-full px-3.5 py-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+                'rows': 2,
+                'placeholder': 'Share a tip, architecture insight, or question for peers...'
+            }),
+        }
+
+    def clean_content(self):
+        content = self.cleaned_data.get('content', '').strip()
+        if len(content) < 5:
+            raise forms.ValidationError("Study note must contain at least 5 characters.")
+        return content

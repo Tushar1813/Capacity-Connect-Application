@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}@{{ peer_user.username }} Learning Blueprint | Capacity Connect{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Peer Identity & Follow Banner -->
+    <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-start space-x-4">
+            <div class="h-14 w-14 rounded-2xl bg-gradient-to-tr from-indigo-500 to-cyan-400 text-white flex items-center justify-center font-black text-2xl shrink-0">
+                {{ peer_user.username|make_list|first|upper }}
+            </div>
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-2xl font-black">{{ peer_user.get_full_name|default:peer_user.username }}</h1>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                        {{ peer_profile.tier_title }}
+                    </span>
+                    {% if peer_profile.mentor_badge %}
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                        ★ Verified Mentor
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-cyan-200 font-semibold">@{{ peer_user.username }} &bull; {{ peer_profile.headline }}</p>
+                {% if peer_profile.bio %}
+                <p class="text-xs text-slate-300 max-w-2xl pt-1">{{ peer_profile.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <div class="bg-white/10 px-4 py-2 rounded-xl text-center">
+                <div class="text-lg font-black">{{ peer_avg }}%</div>
+                <div class="text-[10px] text-slate-300 uppercase">Avg Index</div>
+            </div>
+            <div class="bg-white/10 px-4 py-2 rounded-xl text-center">
+                <div class="text-lg font-black text-cyan-300">{{ peer_profile.xp_points }}</div>
+                <div class="text-[10px] text-slate-300 uppercase">XP</div>
+            </div>
+
+            {% if not is_self %}
+            <form method="POST" action="{% url 'toggle_follow' peer_user.username %}">
+                {% csrf_token %}
+                <button type="submit" class="px-5 py-3 rounded-xl text-xs font-black transition shadow-lg {% if is_following %}bg-slate-700 hover:bg-rose-600 text-white{% else %}bg-cyan-500 hover:bg-cyan-400 text-slate-950{% endif %}">
+                    {% if is_following %}✓ Following Peer (Unfollow){% else %}+ Follow &amp; Mirror Path{% endif %}
+                </button>
+            </form>
+            <a href="{% url 'competency_matrix' %}?compare={{ peer_user.username }}" class="px-4 py-3 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition">
+                Overlay in Matrix →
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Side-by-Side Skill Radar + Mirrorable Course Blueprint -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm lg:col-span-1 space-y-3">
+            <h2 class="text-base font-bold text-slate-900">Skill Footprint: Peer vs. You</h2>
+            <p class="text-xs text-slate-500">Identify exact strengths where @{{ peer_user.username }} leads so you can follow their curriculum.</p>
+            <div class="relative h-64 w-full">
+                <canvas id="peerRadarChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm lg:col-span-2 space-y-5">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">@{{ peer_user.username }}'s Verified Learning Blueprint</h2>
+                <p class="text-xs text-slate-500">Adopt courses from this peer's pathway directly into your own learning queue.</p>
+            </div>
+
+            <div class="space-y-3">
+                {% for enr in peer_enrollments %}
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">{{ enr.course.code }}</span>
+                            <span class="text-xs font-bold {% if enr.status == 'completed' %}text-emerald-700{% else %}text-slate-500{% endif %}">
+                                {{ enr.progress_percentage }}% Completed
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mt-1">{{ enr.course.title }}</h3>
+                    </div>
+
+                    <div>
+                        {% if enr.course.id in my_enrolled_ids %}
+                        <a href="{% url 'course_player' enr.course.id %}" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                            Open Your Course →
+                        </a>
+                        {% else %}
+                        <form method="POST" action="{% url 'enroll_course' enr.course.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="bg-slate-900 hover:bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                Adopt Course →
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-400">This learner has not started public course enrollments yet.</p>
+                {% endfor %}
+            </div>
+
+            {% if peer_articles %}
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Published Knowledge Playbooks</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {% for article in peer_articles %}
+                    <a href="{% url 'article_detail' article.slug %}" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white text-xs block">
+                        <div class="font-bold text-slate-900 line-clamp-1">{{ article.title }}</div>
+                        <div class="text-[11px] text-indigo-600 mt-1">Read Playbook →</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('peerRadarChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: {{ labels_json|safe }},
+                    datasets: [
+                        {
+                            label: '@{{ peer_user.username|escapejs }}',
+                            data: {{ peer_scores_json|safe }},
+                            backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                            borderColor: 'rgb(8, 145, 178)',
+                            borderWidth: 2,
+                        },
+                        {
+                            label: 'You',
+                            data: {{ my_scores_json|safe }},
+                            backgroundColor: 'rgba(99, 102, 241, 0.18)',
+                            borderColor: 'rgb(79, 70, 229)',
+                            borderDash: [4, 4],
+                            borderWidth: 2,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false, stepSize: 20 },
+                            pointLabels: { font: { size: 9, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

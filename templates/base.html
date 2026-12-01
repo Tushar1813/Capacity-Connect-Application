@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Capacity Connect{% endblock %} | Digital Capacity Building Portal</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js CDN for Analytics & Competency Matrix -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         tailwind.config = {
@@ -33,36 +31,38 @@
     <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <!-- Brand Logo & Name -->
                 <div class="flex items-center space-x-3">
                     <a href="{% url 'dashboard' %}" class="flex items-center space-x-2">
-                        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 font-black text-xl tracking-wider">
+                        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 font-black text-xl tracking-wider">
                             CC
                         </div>
                         <div class="flex flex-col">
                             <span class="text-white font-extrabold text-lg tracking-tight">Capacity<span class="text-indigo-400">Connect</span></span>
-                            <span class="text-slate-400 text-xs font-medium uppercase tracking-wider">LMS & DevOps Portal</span>
+                            <span class="text-slate-400 text-[10px] font-semibold uppercase tracking-wider">Adaptive LMS & Talent Hub</span>
                         </div>
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="hidden md:flex space-x-1 lg:space-x-2">
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
                     <a href="{% url 'dashboard' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'dashboard' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
                         Dashboard
                     </a>
-                    <a href="{% url 'catalog' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if 'catalog' in request.path %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
-                        Course Catalog
+                    <a href="{% url 'catalog' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if 'catalog' in request.path or 'courses' in request.path %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
+                        Catalog
                     </a>
                     <a href="{% url 'competency_matrix' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if 'competency' in request.path %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
                         Competency Matrix
+                    </a>
+                    <a href="{% url 'peer_network' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if 'network' in request.path or 'peers' in request.path %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
+                        Peer Network
                     </a>
                     <a href="{% url 'knowledge_hub' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if 'hub' in request.path %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
                         Knowledge Hub
                     </a>
                     {% if user.is_staff or user.is_superuser %}
                     <a href="{% url 'admin:index' %}" target="_blank" class="px-3 py-2 rounded-lg text-sm font-medium text-amber-400 hover:bg-amber-400/10 transition-colors flex items-center space-x-1">
-                        <span>Admin Console</span>
+                        <span>Admin</span>
                         <svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                     </a>
                     {% endif %}
@@ -71,11 +71,12 @@
                 <!-- Authentication Section -->
                 <div class="flex items-center space-x-3">
                     {% if user.is_authenticated %}
-                    <div class="flex items-center space-x-3">
-                        <div class="hidden sm:flex flex-col text-right">
+                    <div class="flex items-center space-x-2.5">
+                        <a href="{% url 'profile_settings' %}" title="Career Goal & Profile Settings" class="hidden sm:flex items-center space-x-2 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-xl transition">
+                            <span class="text-cyan-400 text-[11px] font-black">{{ user.profile.xp_points|default:100 }} XP</span>
+                            <span class="text-slate-500">&bull;</span>
                             <span class="text-white text-xs font-bold">{{ user.get_full_name|default:user.username }}</span>
-                            <span class="text-indigo-400 text-[10px] font-semibold uppercase">{% if user.is_staff %}Assessor / Admin{% else %}Learner{% endif %}</span>
-                        </div>
+                        </a>
                         <div class="h-8 w-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs ring-2 ring-indigo-400">
                             {{ user.username|make_list|first|upper }}
                         </div>
@@ -95,6 +96,18 @@
                     {% endif %}
                 </div>
             </div>
+
+            <!-- Compact Mobile Nav -->
+            {% if user.is_authenticated %}
+            <nav class="flex md:hidden items-center space-x-2 pb-3 overflow-x-auto text-xs">
+                <a href="{% url 'dashboard' %}" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 whitespace-nowrap">Dashboard</a>
+                <a href="{% url 'catalog' %}" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 whitespace-nowrap">Catalog</a>
+                <a href="{% url 'competency_matrix' %}" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 whitespace-nowrap">Matrix</a>
+                <a href="{% url 'peer_network' %}" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 whitespace-nowrap">Peers</a>
+                <a href="{% url 'knowledge_hub' %}" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 whitespace-nowrap">Hub</a>
+                <a href="{% url 'profile_settings' %}" class="px-2.5 py-1 rounded-md bg-slate-800 text-cyan-300 whitespace-nowrap">Goal</a>
+            </nav>
+            {% endif %}
         </div>
     </header>
 
@@ -123,15 +136,15 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div class="flex items-center space-x-3">
                 <div class="h-6 w-6 rounded bg-indigo-600 flex items-center justify-center text-white font-bold text-xs">CC</div>
-                <span><strong>Capacity Connect Portal</strong> &bull; Academic Evaluation Build</span>
+                <span><strong>Capacity Connect Portal</strong> &bull; Adaptive Workforce LMS</span>
             </div>
             <div class="flex space-x-6 text-slate-400">
-                <span>Subject 1: Python & Django Web Architecture</span>
+                <span>Django 5.1 MVT Intelligence</span>
                 <span>&bull;</span>
-                <span>Subject 2: Advanced DevOps Configuration Management</span>
+                <span>Cloud & DevOps Infrastructure</span>
             </div>
             <div>
-                <span>Candidate: <strong>Tushar Thakur</strong> (12321168)</span>
+                <span>Engineered by <strong>Tushar Thakur</strong> (12321168)</span>
             </div>
         </div>
     </footer>
