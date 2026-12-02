@@ -83,7 +83,7 @@
 
         <div class="space-y-4">
             {% for module in modules %}
-            <div class="p-4 rounded-xl border border-slate-200/90 hover:border-indigo-300 transition-colors flex items-start justify-between bg-slate-50/50">
+            <div class="p-4 rounded-xl border border-slate-200/90 hover:border-indigo-300 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold {% if module.id in completed_module_ids %}bg-emerald-500 text-white{% else %}bg-slate-200 text-slate-800{% endif %}">
@@ -91,7 +91,9 @@
                         </span>
                         <h3 class="text-sm font-bold text-slate-900">{{ module.title }}</h3>
                         {% if module.quiz %}
-                        <span class="bg-violet-100 text-violet-800 text-[10px] font-bold px-2 py-0.5 rounded">Quiz</span>
+                        <span class="bg-violet-100 text-violet-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                            Quiz ({{ module.quiz.questions.count }} Qs)
+                        </span>
                         {% endif %}
                         {% if module.lab_challenge %}
                         <span class="bg-cyan-100 text-cyan-800 text-[10px] font-bold px-2 py-0.5 rounded">Scenario Lab</span>
@@ -99,17 +101,70 @@
                     </div>
                     <p class="text-xs text-slate-500 pl-8 line-clamp-1">{{ module.content|truncatechars:120 }}</p>
                 </div>
-                <div class="text-xs font-medium text-slate-400 whitespace-nowrap pl-4">
-                    ⏱ {{ module.estimated_duration }} mins
+                <div class="flex flex-wrap items-center gap-2 pl-8 sm:pl-4">
+                    <span class="text-xs font-medium text-slate-400 whitespace-nowrap mr-1">
+                        ⏱ {{ module.estimated_duration }} mins
+                    </span>
+                    {% if can_manage %}
+                    <a href="{% url 'quiz_builder' course.id module.id %}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                        {% if module.quiz %}✎ Edit Quiz{% else %}+ Build Quiz{% endif %}
+                    </a>
+                    <a href="{% url 'lab_builder' course.id module.id %}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition">
+                        {% if module.lab_challenge %}✎ Edit Lab{% else %}+ Add Lab{% endif %}
+                    </a>
+                    {% endif %}
                 </div>
             </div>
             {% empty %}
             <div class="text-center py-8 text-slate-400 text-xs">
-                No syllabus modules have been uploaded for this course yet.
+                No syllabus modules have been uploaded for this course yet.{% if can_manage %} Use the Instructor Studio below to add your first chapter and custom quiz.{% endif %}
             </div>
             {% endfor %}
         </div>
     </div>
+
+    {% if can_manage and module_form %}
+    <!-- Instructor Studio: Add Module & Launch Quiz Builder -->
+    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg space-y-5">
+        <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">Instructor Curriculum Studio</span>
+            <h2 class="text-xl font-bold mt-0.5">Add Chapter / Learning Module</h2>
+            <p class="text-xs text-slate-300 mt-1">Create custom modules and immediately author custom multiple-choice quizzes or hands-on scenario labs.</p>
+        </div>
+
+        <form method="POST" action="{% url 'module_create' course.id %}" class="space-y-4 text-xs text-slate-900">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-200 mb-1">Module / Chapter Title</label>
+                    {{ module_form.title }}
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-200 mb-1">Chapter Order</label>
+                    {{ module_form.order }}
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-200 mb-1">Duration (mins)</label>
+                    {{ module_form.estimated_duration }}
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-200 mb-1">Instructional Material / Lecture Notes</label>
+                {{ module_form.content }}
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit" name="next_action" value="build_quiz" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-5 py-2.5 rounded-xl transition">
+                    Save Module &amp; Create Custom Quiz →
+                </button>
+                <button type="submit" name="next_action" value="stay" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-5 py-2.5 rounded-xl transition">
+                    Save Module Only
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
 
 </div>
 {% endblock %}

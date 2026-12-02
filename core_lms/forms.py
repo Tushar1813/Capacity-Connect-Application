@@ -15,10 +15,12 @@ from .models import (
     CompetencyScore,
     Course,
     KnowledgeArticle,
+    LabChallenge,
     LabSubmission,
     LearnerProfile,
     Module,
     ModuleNote,
+    Quiz,
 )
 
 
@@ -348,3 +350,126 @@ class ModuleNoteForm(forms.ModelForm):
         if len(content) < 5:
             raise forms.ValidationError("Study note must contain at least 5 characters.")
         return content
+
+
+class QuizBuilderForm(forms.ModelForm):
+    """Form for instructors to create or configure a custom quiz on any module."""
+    class Meta:
+        model = Quiz
+        fields = ['title', 'passing_score']
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+                'placeholder': 'e.g., Module Knowledge Verification Quiz'
+            }),
+            'passing_score': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+                'min': 10,
+                'max': 100
+            }),
+        }
+
+    def clean_passing_score(self):
+        score = self.cleaned_data.get('passing_score')
+        if score is not None and (score < 1 or score > 100):
+            raise forms.ValidationError("Passing score must reside between 1% and 100%.")
+        return score
+
+
+class QuizQuestionCreateForm(forms.Form):
+    """Form for authoring a custom multiple-choice question with up to 4 answer options."""
+    prompt = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'w-full px-4 py-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+            'rows': 2,
+            'placeholder': 'Enter your custom question prompt...'
+        })
+    )
+    explanation = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+            'rows': 2,
+            'placeholder': 'Optional explanation shown to learners after submission...'
+        })
+    )
+    choice_1 = forms.CharField(
+        max_length=300,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-3.5 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+            'placeholder': 'Option 1 (Required)'
+        })
+    )
+    choice_2 = forms.CharField(
+        max_length=300,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-3.5 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+            'placeholder': 'Option 2 (Required)'
+        })
+    )
+    choice_3 = forms.CharField(
+        max_length=300,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-3.5 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+            'placeholder': 'Option 3 (Optional)'
+        })
+    )
+    choice_4 = forms.CharField(
+        max_length=300,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-3.5 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
+            'placeholder': 'Option 4 (Optional)'
+        })
+    )
+    correct_choice = forms.ChoiceField(
+        choices=[('1', 'Option 1'), ('2', 'Option 2'), ('3', 'Option 3'), ('4', 'Option 4')],
+        initial='1',
+        widget=forms.Select(attrs={
+            'class': 'w-full px-3.5 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-emerald-500 text-xs font-bold'
+        })
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        selected = cleaned.get('correct_choice')
+        selected_text = (cleaned.get(f'choice_{selected}') or '').strip() if selected else ''
+        if not selected_text:
+            self.add_error('correct_choice', "The selected correct option must not be empty.")
+        return cleaned
+
+
+class LabChallengeForm(forms.ModelForm):
+    """Form for instructors to attach or update a hands-on scenario lab on a module."""
+    class Meta:
+        model = LabChallenge
+        fields = ['title', 'difficulty', 'xp_reward', 'scenario', 'starter_code', 'validation_keywords']
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-cyan-500 text-xs',
+                'placeholder': 'e.g., Fix Terraform Security Group Ingress'
+            }),
+            'difficulty': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-cyan-500 text-xs'
+            }),
+            'xp_reward': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-cyan-500 text-xs',
+                'min': 10,
+                'max': 500
+            }),
+            'scenario': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-cyan-500 text-xs',
+                'rows': 3,
+                'placeholder': 'Describe the technical problem or architecture task for learners...'
+            }),
+            'starter_code': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-cyan-500 font-mono text-xs',
+                'rows': 4,
+                'placeholder': 'Optional starter configuration / skeleton code...'
+            }),
+            'validation_keywords': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-cyan-500 text-xs',
+                'placeholder': 'Comma-separated keywords checked on submit (e.g., select_related, prefetch_related)'
+            }),
+        }

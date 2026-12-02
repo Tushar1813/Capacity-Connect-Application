@@ -23,10 +23,14 @@ from .forms import (
     CompetencyAssessmentForm,
     CourseCreateForm,
     KnowledgeArticleForm,
+    LabChallengeForm,
     LabSubmissionForm,
     LearnerProfileForm,
     LearnerRegistrationForm,
+    ModuleCreateForm,
     ModuleNoteForm,
+    QuizBuilderForm,
+    QuizQuestionCreateForm,
 )
 from .models import (
     CareerTrack,
@@ -39,7 +43,10 @@ from .models import (
     Module,
     ModuleProgress,
     PeerFollow,
+    Quiz,
     QuizAttempt,
+    QuizChoice,
+    QuizQuestion,
 )
 from .services import (
     compute_cohort_benchmark_vector,
@@ -203,10 +210,18 @@ def catalog_view(request):
     return render(request, 'core_lms/catalog.html', context)
 
 
+def _can_manage_course(user, course):
+    """Return True if the user is staff, admin, or the assigned course instructor."""
+    return user.is_authenticated and (
+        user.is_staff or user.is_superuser or course.instructor_id == user.id
+    )
+
+
 def course_detail_view(request, course_id):
-    """Detailed syllabus overview for a single course."""
+    """Detailed syllabus overview for a single course with instructor authoring controls."""
     course = get_object_or_404(Course, id=course_id)
     modules = course.modules.all().order_by('order')
+    can_manage = _can_manage_course(request.user, course)
 
     is_enrolled = False
     enrollment = None
@@ -222,9 +237,12 @@ def course_detail_view(request, course_id):
         )
         certificate = Certificate.objects.filter(user=request.user, course=course).first()
 
+    next_order = (modules.last().order + 1) if modules.exists() else 1
     context = {
         'course': course,
         'modules': modules,
+        'can_manage': can_manage,
+        'module_form': ModuleCreateForm(initial={'order': next_order}) if can_manage else None,
         'is_enrolled': is_enrolled,
         'enrollment': enrollment,
         'completed_module_ids': completed_module_ids,
@@ -316,6 +334,7 @@ def course_player_view(request, course_id):
         'module_notes': module_notes,
         'note_form': ModuleNoteForm(),
         'certificate': certificate,
+        'can_manage': _can_manage_course(request.user, course),
         'progress_percentage': enrollment.progress_percentage,
     }
     return render(request, 'core_lms/course_player.html', context)
@@ -657,18 +676,165 @@ def article_detail_view(request, slug):
 @login_required
 def course_create_view(request):
     """Allow instructors or administrators to publish new courses."""
+    if not (request.user.is_staff or request.user.is_superuser):
+        messages.error(request, "Only instructors or administrators can author catalog courses.")
+        return redirect('catalog')
+
     if request.method == 'POST':
         form = CourseCreateForm(request.POST)
         if form.is_valid():
             course = form.save(commit=False)
             course.instructor = request.user
             course.save()
-            messages.success(request, f"Course '{course.title}' created successfully! Now add learning modules.")
+            messages.success(request, f"Course '{course.title}' created! Add your chapters and custom quizzes below.")
             return redirect('course_detail', course_id=course.id)
     else:
         form = CourseCreateForm()
 
     return render(request, 'core_lms/course_form.html', {'form': form})
+
+
+@login_required
+def module_create_view(request, course_id):
+    """Allow course instructors to add new curriculum chapters directly inside a course."""
+    course = get_object_or_404(Course, id=course_id)
+    if not _can_manage_course(request.user, course):
+        messages.error(request, "You do not have permission to edit modules for this course.")
+        return redirect('course_detail', course_id=course.id)
+
+    if request.method != 'POST':
+        return redirect('course_detail', course_id=course.id)
+
+    form = ModuleCreateForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Unable to add module. Please check order and duration fields.")
+        return redirect('course_detail', course_id=course.id)
+
+    module = form.save(commit=False)
+    module.course = course
+    if Module.objects.filter(course=course, order=module.order).exists():
+        max_order = course.modules.order_by('-order').values_list('order', flat=True).first() or 0
+        module.order = max_order + 1
+    module.save()
+    messages.success(request, f"Module '{module.title}' added! You can now build a custom quiz or scenario lab for it.")
+
+    if request.POST.get('next_action') == 'build_quiz':
+        return redirect('quiz_builder', course_id=course.id, module_id=module.id)
+    return redirect('course_detail', course_id=course.id)
+
+
+def _create_question_from_form(quiz, question_form):
+    """Persist a custom QuizQuestion and up to 4 choices onto the given Quiz."""
+    data = question_form.cleaned_data
+    next_order = quiz.questions.count() + 1
+    question = QuizQuestion.objects.create(
+        quiz=quiz,
+        prompt=data['prompt'].strip(),
+        explanation=(data.get('explanation') or '').strip(),
+        order=next_order,
+    )
+    selected_idx = data['correct_choice']
+    for idx in ('1', '2', '3', '4'):
+        choice_text = (data.get(f'choice_{idx}') or '').strip()
+        if choice_text:
+            QuizChoice.objects.create(
+                question=question,
+                text=choice_text,
+                is_correct=(idx == selected_idx),
+            )
+    quiz.total_questions = quiz.questions.count()
+    quiz.save(update_fields=['total_questions'])
+
+
+@login_required
+def quiz_builder_view(request, course_id, module_id):
+    """Custom quiz and question builder studio for course instructors."""
+    course = get_object_or_404(Course, id=course_id)
+    module = get_object_or_404(Module, id=module_id, course=course)
+    if not _can_manage_course(request.user, course):
+        messages.error(request, "Only instructors or administrators can edit module quizzes.")
+        return redirect('course_detail', course_id=course.id)
+
+    quiz = getattr(module, 'quiz', None)
+    quiz_form = QuizBuilderForm(instance=quiz, initial={'title': f"{module.title} Knowledge Check"} if not quiz else None)
+    question_form = QuizQuestionCreateForm()
+
+    if request.method == 'POST':
+        action = request.POST.get('action', 'save_quiz')
+        if action == 'save_quiz':
+            quiz_form = QuizBuilderForm(request.POST, instance=quiz)
+            if quiz_form.is_valid():
+                saved_quiz = quiz_form.save(commit=False)
+                saved_quiz.module = module
+                saved_quiz.total_questions = saved_quiz.questions.count() if saved_quiz.pk else 0
+                saved_quiz.save()
+                messages.success(request, f"Quiz '{saved_quiz.title}' settings saved! Add questions below.")
+                return redirect('quiz_builder', course_id=course.id, module_id=module.id)
+        elif action == 'add_question':
+            question_form = QuizQuestionCreateForm(request.POST)
+            if question_form.is_valid():
+                if quiz is None:
+                    quiz = Quiz.objects.create(module=module, title=f"{module.title} Knowledge Check", passing_score=70, total_questions=0)
+                _create_question_from_form(quiz, question_form)
+                messages.success(request, "Custom question added to quiz!")
+                return redirect('quiz_builder', course_id=course.id, module_id=module.id)
+
+    questions = quiz.questions.prefetch_related('choices').all() if quiz else []
+    context = {
+        'course': course,
+        'module': module,
+        'quiz': quiz,
+        'questions': questions,
+        'quiz_form': quiz_form,
+        'question_form': question_form,
+    }
+    return render(request, 'core_lms/quiz_builder.html', context)
+
+
+@login_required
+def delete_quiz_question_view(request, course_id, module_id, question_id):
+    """Remove a question from an instructor-authored quiz."""
+    course = get_object_or_404(Course, id=course_id)
+    module = get_object_or_404(Module, id=module_id, course=course)
+    if not _can_manage_course(request.user, course):
+        messages.error(request, "Permission denied.")
+        return redirect('course_detail', course_id=course.id)
+
+    if request.method == 'POST' and hasattr(module, 'quiz'):
+        question = get_object_or_404(QuizQuestion, id=question_id, quiz=module.quiz)
+        question.delete()
+        module.quiz.total_questions = module.quiz.questions.count()
+        module.quiz.save(update_fields=['total_questions'])
+        messages.info(request, "Question deleted from quiz.")
+    return redirect('quiz_builder', course_id=course.id, module_id=module.id)
+
+
+@login_required
+def lab_builder_view(request, course_id, module_id):
+    """Allow instructors to attach or edit a hands-on scenario lab on a module."""
+    course = get_object_or_404(Course, id=course_id)
+    module = get_object_or_404(Module, id=module_id, course=course)
+    if not _can_manage_course(request.user, course):
+        messages.error(request, "Only instructors or administrators can edit module labs.")
+        return redirect('course_detail', course_id=course.id)
+
+    challenge = getattr(module, 'lab_challenge', None)
+    if request.method == 'POST':
+        form = LabChallengeForm(request.POST, instance=challenge)
+        if form.is_valid():
+            saved_lab = form.save(commit=False)
+            saved_lab.module = module
+            saved_lab.save()
+            messages.success(request, f"Scenario lab '{saved_lab.title}' saved for {module.title}!")
+            return redirect('course_detail', course_id=course.id)
+    else:
+        form = LabChallengeForm(instance=challenge)
+
+    return render(
+        request,
+        'core_lms/lab_builder.html',
+        {'course': course, 'module': module, 'challenge': challenge, 'form': form},
+    )
 
 
 @login_required

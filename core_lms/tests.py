@@ -540,3 +540,144 @@ class InteractiveQuizLabAndCertificateTests(TestCase):
         health = self.client.get(reverse('health_check'))
         self.assertEqual(health.status_code, 200)
         self.assertEqual(health.json()['status'], 'ok')
+
+
+class InstructorAuthoringStudioTests(TestCase):
+    """Validates in-portal course, module, custom quiz/question, and lab authoring for instructors."""
+
+    def setUp(self):
+        self.client = Client()
+        self.instructor = User.objects.create_user(
+            username='studio_prof',
+            password='Password@123',
+            is_staff=True,
+        )
+        self.learner = User.objects.create_user(
+            username='studio_student',
+            password='Password@123',
+        )
+
+    def test_instructor_can_create_course_module_custom_quiz_and_lab(self):
+        """Instructors can author courses, chapters, custom quiz questions, and labs from the portal."""
+        self.client.login(username='studio_prof', password='Password@123')
+
+        course_resp = self.client.post(
+            reverse('course_create'),
+            {
+                'title': 'Custom Kubernetes Delivery',
+                'code': 'CC-K8S-301',
+                'category': 'cloud_devops',
+                'level': 'advanced',
+                'description': 'Hands-on Kubernetes workloads, probes, and declarative Helm pipelines.',
+                'is_published': True,
+            },
+        )
+        self.assertEqual(course_resp.status_code, 302)
+        course = Course.objects.get(code='CC-K8S-301')
+
+        mod_resp = self.client.post(
+            reverse('module_create', kwargs={'course_id': course.id}),
+            {
+                'title': 'Readiness & Liveness Probes',
+                'order': 1,
+                'estimated_duration': 45,
+                'content': 'Configure HTTP livenessProbe and readinessProbe endpoints safely.',
+                'next_action': 'build_quiz',
+            },
+        )
+        self.assertEqual(mod_resp.status_code, 302)
+        module = Module.objects.get(course=course, order=1)
+
+        quiz_meta = self.client.post(
+            reverse('quiz_builder', kwargs={'course_id': course.id, 'module_id': module.id}),
+            {
+                'action': 'save_quiz',
+                'title': 'K8s Health Probe Mastery Quiz',
+                'passing_score': 80,
+            },
+        )
+        self.assertEqual(quiz_meta.status_code, 302)
+        quiz = Quiz.objects.get(module=module)
+        self.assertEqual(quiz.title, 'K8s Health Probe Mastery Quiz')
+
+        q_resp = self.client.post(
+            reverse('quiz_builder', kwargs={'course_id': course.id, 'module_id': module.id}),
+            {
+                'action': 'add_question',
+                'prompt': 'Which probe stops Kubernetes from routing Service traffic until ready?',
+                'explanation': 'readinessProbe gates Service endpoint readiness.',
+                'choice_1': 'readinessProbe',
+                'choice_2': 'docker_build',
+                'choice_3': 'static_url',
+                'choice_4': '',
+                'correct_choice': '1',
+            },
+        )
+        self.assertEqual(q_resp.status_code, 302)
+        quiz.refresh_from_db()
+        self.assertEqual(quiz.total_questions, 1)
+        self.assertEqual(quiz.questions.first().choices.filter(is_correct=True).first().text, 'readinessProbe')
+
+        lab_resp = self.client.post(
+            reverse('lab_builder', kwargs={'course_id': course.id, 'module_id': module.id}),
+            {
+                'title': 'Author HTTP Readiness Probe',
+                'difficulty': 'advanced',
+                'xp_reward': 95,
+                'scenario': 'Add a Kubernetes HTTP readinessProbe targeting /health/ on port 8000.',
+                'starter_code': 'readinessProbe:\n  # configure httpGet',
+                'validation_keywords': 'readinessProbe, httpGet, /health/, 8000',
+            },
+        )
+        self.assertEqual(lab_resp.status_code, 302)
+        self.assertTrue(LabChallenge.objects.filter(module=module, title='Author HTTP Readiness Probe').exists())
+
+        player_resp = self.client.get(reverse('course_player', kwargs={'course_id': course.id}))
+        self.assertEqual(player_resp.status_code, 200)
+        self.assertContains(player_resp, 'K8s Health Probe Mastery Quiz')
+        self.assertContains(player_resp, 'readinessProbe')
+
+        question_id = quiz.questions.first().id
+        del_resp = self.client.post(
+            reverse(
+                'delete_quiz_question',
+                kwargs={'course_id': course.id, 'module_id': module.id, 'question_id': question_id},
+            )
+        )
+        self.assertEqual(del_resp.status_code, 302)
+        quiz.refresh_from_db()
+        self.assertEqual(quiz.total_questions, 0)
+
+    def test_learner_cannot_access_instructor_course_or_quiz_builder(self):
+        """Regular learners are blocked from creating catalog courses or authoring quizzes."""
+        course = Course.objects.create(
+            title="Restricted Course",
+            code="CC-LOCK-101",
+            category="security",
+            level="foundational",
+            description="Security syllabus managed solely by authorized faculty.",
+            instructor=self.instructor,
+        )
+        module = Module.objects.create(
+            course=course, title="Locked Mod", order=1, estimated_duration=30, content="Security text."
+        )
+        self.client.login(username='studio_student', password='Password@123')
+
+        create_course_resp = self.client.post(
+            reverse('course_create'),
+            {
+                'title': 'Unauthorized Course',
+                'code': 'CC-BAD-999',
+                'category': 'security',
+                'level': 'foundational',
+                'description': 'Should be rejected for non-staff accounts.',
+                'is_published': True,
+            },
+        )
+        self.assertEqual(create_course_resp.status_code, 302)
+        self.assertFalse(Course.objects.filter(code='CC-BAD-999').exists())
+
+        builder_resp = self.client.get(
+            reverse('quiz_builder', kwargs={'course_id': course.id, 'module_id': module.id})
+        )
+        self.assertEqual(builder_resp.status_code, 302)

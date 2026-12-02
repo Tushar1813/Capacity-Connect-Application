@@ -11,14 +11,22 @@ urlpatterns = [
     path('health/', views.health_check_view, name='health_check'),
     path('catalog/', views.catalog_view, name='catalog'),
 
-    # Courses, Player, Interactive Quizzes & Labs
+    # Courses, Player, Instructor Studio, Quizzes & Labs
     path('courses/new/', views.course_create_view, name='course_create'),
     path('courses/<int:course_id>/', views.course_detail_view, name='course_detail'),
     path('courses/<int:course_id>/enroll/', views.enroll_course_view, name='enroll_course'),
     path('courses/<int:course_id>/player/', views.course_player_view, name='course_player'),
+    path('courses/<int:course_id>/modules/new/', views.module_create_view, name='module_create'),
     path('courses/<int:course_id>/modules/<int:module_id>/complete/', views.complete_module_view, name='complete_module'),
     path('courses/<int:course_id>/modules/<int:module_id>/quiz/', views.submit_quiz_view, name='submit_quiz'),
+    path('courses/<int:course_id>/modules/<int:module_id>/quiz/builder/', views.quiz_builder_view, name='quiz_builder'),
+    path(
+        'courses/<int:course_id>/modules/<int:module_id>/quiz/questions/<int:question_id>/delete/',
+        views.delete_quiz_question_view,
+        name='delete_quiz_question',
+    ),
     path('courses/<int:course_id>/modules/<int:module_id>/lab/', views.submit_lab_view, name='submit_lab'),
+    path('courses/<int:course_id>/modules/<int:module_id>/lab/builder/', views.lab_builder_view, name='lab_builder'),
     path('courses/<int:course_id>/modules/<int:module_id>/note/', views.add_module_note_view, name='add_module_note'),
 
     # Competency Matrix & Certificates

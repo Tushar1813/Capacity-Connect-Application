@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Studio | {{ module.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-8">
+
+    <!-- Header & Navigation -->
+    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-2 text-xs text-slate-500">
+                <a href="{% url 'course_detail' course.id %}" class="hover:underline">{{ course.code }}</a>
+                <span>›</span>
+                <span class="font-bold text-slate-700">Module {{ module.order }}: {{ module.title }}</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 mt-1">Custom Quiz &amp; Question Builder</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Author your own evaluation title, pass threshold, and custom multiple-choice questions.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 text-xs">
+            <a href="{% url 'course_player' course.id %}?module_id={{ module.id }}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl transition">
+                Preview in Player →
+            </a>
+            <a href="{% url 'course_detail' course.id %}" class="border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold px-4 py-2 rounded-xl transition">
+                ← Back to Syllabus
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+        <!-- Left Col: Quiz Settings -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4 lg:col-span-1">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-wider text-indigo-600">Step 1 &bull; Quiz Settings</span>
+                <h2 class="text-base font-bold text-slate-900 mt-0.5">{% if quiz %}Update Quiz Metadata{% else %}Initialize Module Quiz{% endif %}</h2>
+            </div>
+
+            <form method="POST" class="space-y-4 text-xs">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_quiz">
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Quiz Title</label>
+                    {{ quiz_form.title }}
+                    {% if quiz_form.title.errors %}<span class="text-rose-600">{{ quiz_form.title.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Passing Score Threshold (%)</label>
+                    {{ quiz_form.passing_score }}
+                    {% if quiz_form.passing_score.errors %}<span class="text-rose-600">{{ quiz_form.passing_score.errors.0 }}</span>{% endif %}
+                </div>
+
+                <button type="submit" class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-bold py-2.5 rounded-xl transition">
+                    {% if quiz %}Save Quiz Settings{% else %}Create Quiz{% endif %}
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Col: Add Custom Question Form -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4 lg:col-span-2">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Step 2 &bull; Add Custom Question</span>
+                <h2 class="text-base font-bold text-slate-900 mt-0.5">Create Multiple-Choice Question</h2>
+            </div>
+
+            <form method="POST" class="space-y-4 text-xs">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_question">
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Question Prompt</label>
+                    {{ question_form.prompt }}
+                    {% if question_form.prompt.errors %}<span class="text-rose-600">{{ question_form.prompt.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Option 1 *</label>
+                        {{ question_form.choice_1 }}
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Option 2 *</label>
+                        {{ question_form.choice_2 }}
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Option 3</label>
+                        {{ question_form.choice_3 }}
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Option 4</label>
+                        {{ question_form.choice_4 }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Correct Answer</label>
+                        {{ question_form.correct_choice }}
+                        {% if question_form.correct_choice.errors %}<span class="text-rose-600 block mt-1">{{ question_form.correct_choice.errors.0 }}</span>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Answer Explanation (Optional)</label>
+                        {{ question_form.explanation }}
+                    </div>
+                </div>
+
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-2.5 rounded-xl transition shadow-md">
+                    + Add Question to Quiz
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Current Question Bank -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">Authored Questions ({{ questions|length }})</h2>
+            {% if quiz %}
+            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Pass Mark: {{ quiz.passing_score }}%</span>
+            {% endif %}
+        </div>
+
+        {% for q in questions %}
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-3">
+                <div class="font-bold text-slate-900">{{ forloop.counter }}. {{ q.prompt }}</div>
+                <form method="POST" action="{% url 'delete_quiz_question' course.id module.id q.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold text-[11px] px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 transition">
+                        Delete
+                    </button>
+                </form>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-2">
+                {% for c in q.choices.all %}
+                <div class="px-3 py-1.5 rounded-lg border {% if c.is_correct %}bg-emerald-50 border-emerald-300 text-emerald-900 font-bold{% else %}bg-white border-slate-200 text-slate-600{% endif %}">
+                    {% if c.is_correct %}✓ {% endif %}{{ c.text }}
+                </div>
+                {% endfor %}
+            </div>
+            {% if q.explanation %}
+            <div class="text-[11px] text-slate-500 italic pl-2">Explanation: {{ q.explanation }}</div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="text-center py-8 text-xs text-slate-400">
+            No questions created for this quiz yet. Use the form above to add your first custom question.
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

@@ -64,11 +64,17 @@ class ModuleAdmin(admin.ModelAdmin):
     ordering = ('course', 'order')
 
 
+class QuizQuestionInline(admin.TabularInline):
+    model = QuizQuestion
+    extra = 1
+
+
 @admin.register(Quiz)
 class QuizAdmin(admin.ModelAdmin):
     list_display = ('title', 'module', 'passing_score', 'total_questions', 'created_at')
     list_filter = ('passing_score', 'created_at')
     search_fields = ('title', 'module__title', 'module__course__code')
+    inlines = [QuizQuestionInline]
 
 
 @admin.register(Enrollment)

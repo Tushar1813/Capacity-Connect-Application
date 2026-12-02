@@ -71,8 +71,18 @@
                         </div>
                         <h2 class="text-2xl font-black text-slate-900 mt-1">{{ current_module.title }}</h2>
                     </div>
-                    <div class="text-xs text-slate-500 font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
-                        ⏱ Est. <strong>{{ current_module.estimated_duration }} mins</strong>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="text-xs text-slate-500 font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+                            ⏱ Est. <strong>{{ current_module.estimated_duration }} mins</strong>
+                        </div>
+                        {% if can_manage %}
+                        <a href="{% url 'quiz_builder' course.id current_module.id %}" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                            ✎ Quiz Studio
+                        </a>
+                        <a href="{% url 'lab_builder' course.id current_module.id %}" class="bg-cyan-100 hover:bg-cyan-200 text-cyan-800 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                            ✎ Lab Studio
+                        </a>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -136,7 +146,23 @@
                             Grade & Verify Quiz →
                         </button>
                     </form>
+                    {% else %}
+                    <div class="bg-white/80 p-4 rounded-xl border border-indigo-100 text-xs text-slate-600 flex items-center justify-between gap-2">
+                        <span>No custom questions have been added to this quiz yet.</span>
+                        {% if can_manage %}
+                        <a href="{% url 'quiz_builder' course.id current_module.id %}" class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">
+                            + Add Questions Now →
+                        </a>
+                        {% endif %}
+                    </div>
                     {% endif %}
+                </div>
+                {% elif can_manage %}
+                <div class="mt-6 rounded-2xl p-4 border border-dashed border-indigo-300 bg-indigo-50/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span class="text-slate-700 font-medium">Want to test learners on this chapter? Attach a custom quiz and questions right here.</span>
+                    <a href="{% url 'quiz_builder' course.id current_module.id %}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl transition">
+                        + Build Custom Quiz →
+                    </a>
                 </div>
                 {% endif %}
 
