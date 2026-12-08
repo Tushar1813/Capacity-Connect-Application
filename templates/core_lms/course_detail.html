@@ -92,7 +92,7 @@
                         <h3 class="text-sm font-bold text-slate-900">{{ module.title }}</h3>
                         {% if module.quiz %}
                         <span class="bg-violet-100 text-violet-800 text-[10px] font-bold px-2 py-0.5 rounded">
-                            Quiz ({{ module.quiz.questions.count }} Qs)
+                            Quiz ({{ module.quiz.questions.count }} Qs &bull; Pass {{ module.quiz.passing_score }}%)
                         </span>
                         {% endif %}
                         {% if module.lab_challenge %}

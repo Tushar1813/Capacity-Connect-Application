@@ -364,15 +364,15 @@ class QuizBuilderForm(forms.ModelForm):
             }),
             'passing_score': forms.NumberInput(attrs={
                 'class': 'w-full px-4 py-2 border rounded-xl border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs',
-                'min': 10,
+                'min': 0,
                 'max': 100
             }),
         }
 
     def clean_passing_score(self):
         score = self.cleaned_data.get('passing_score')
-        if score is not None and (score < 1 or score > 100):
-            raise forms.ValidationError("Passing score must reside between 1% and 100%.")
+        if score is not None and (score < 0 or score > 100):
+            raise forms.ValidationError("Passing score must reside between 0% and 100%.")
         return score
 
 

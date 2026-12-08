@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INT333 Project Report - Capacity Connect</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1in;
+            @bottom-center {
+                content: counter(page);
+                font-family: "Times New Roman", Times, serif;
+                font-size: 11pt;
+                color: #000000;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #000000;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .report-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Main Headings: 16 pt, Bold */
+        h1, h2.main-heading {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 16pt;
+            font-weight: bold;
+            color: #000000;
+            margin-top: 20pt;
+            margin-bottom: 10pt;
+            text-align: left;
+            page-break-after: avoid;
+            break-after: avoid;
+            border-bottom: 1px solid #000000;
+            padding-bottom: 3pt;
+        }
+
+        /* Subheadings: 14 pt, Bold */
+        h3.sub-heading {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 14pt;
+            font-weight: bold;
+            color: #000000;
+            margin-top: 14pt;
+            margin-bottom: 6pt;
+            text-align: left;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        /* Body text: 12 pt, 1.5 line spacing, Justified */
+        p {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-align: justify;
+            margin-top: 0;
+            margin-bottom: 10pt;
+        }
+
+        ul, ol {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            margin-top: 0;
+            margin-bottom: 10pt;
+            padding-left: 24pt;
+        }
+
+        li {
+            text-align: justify;
+            margin-bottom: 6pt;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8pt;
+            margin-bottom: 14pt;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11pt;
+            line-height: 1.35;
+        }
+
+        th, td {
+            border: 1px solid #000000;
+            padding: 6pt 8pt;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            font-weight: bold;
+            background-color: #f2f2f2;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* Inline code & blocks */
+        code {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 10.5pt;
+            background-color: #f4f4f4;
+            padding: 1pt 3pt;
+        }
+
+        pre {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 9.5pt;
+            line-height: 1.35;
+            background-color: #f8f9fa;
+            border: 1px solid #999999;
+            padding: 8pt 10pt;
+            margin-top: 6pt;
+            margin-bottom: 12pt;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: left;
+            color: #000000;
+        }
+
+        pre.diagram {
+            font-size: 8.5pt;
+            line-height: 1.25;
+            background-color: #ffffff;
+            border: 1px solid #000000;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .references-list li {
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        /* Screenshot Figure Containers */
+        .figure-block {
+            margin-top: 12pt;
+            margin-bottom: 16pt;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .figure-caption {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            font-weight: bold;
+            text-align: left;
+            margin-bottom: 6pt;
+        }
+
+        .screenshot-box {
+            border: 1.5px dashed #555555;
+            background-color: #fafafa;
+            height: 115pt;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            font-style: italic;
+            color: #444444;
+            margin-bottom: 6pt;
+        }
+
+        .figure-desc {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-align: justify;
+            margin-bottom: 0;
+        }
+
+        .section-break {
+            page-break-before: always;
+            break-before: page;
+        }
+
+        @media screen {
+            body {
+                background-color: #e5e7eb;
+                padding: 20px;
+            }
+            .report-container {
+                max-width: 210mm;
+                background-color: #ffffff;
+                padding: 1in;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .report-container {
+                max-width: 100%;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="report-container">
+
+    <!-- 1. Acknowledgement -->
+    <h2 class="main-heading" style="margin-top: 0;">1. Acknowledgement</h2>
+    <p>
+        I express my sincere gratitude to [Faculty Name], School of AI and Emerging Technologies, Lovely Professional University, Phagwara, for their continuous guidance, constructive technical reviews, and academic mentorship throughout the completion of this project under the course <strong>INT333: DevOps Advance Configuration Management</strong>. Their structured evaluation checkpoints helped bridge conceptual DevOps principles with practical cloud and configuration management execution.
+    </p>
+    <p>
+        I am also grateful to the university administration and departmental faculty for providing the academic framework and technical foundation that enabled hands-on experimentation with cloud provisioning, container orchestration, and automated server configuration. Finally, I extend my appreciation to my peers and family for their encouragement and thoughtful feedback during debugging, validation, and report compilation.
+    </p>
+
+    <!-- 2. Abstract -->
+    <h2 class="main-heading">2. Abstract</h2>
+    <p>
+        Modern web application delivery often suffers from environment inconsistencies, manual server configuration errors, and progressive configuration drift across development, testing, and production hosts. This project presents the automated provisioning, containerization, continuous integration, and declarative configuration management of <strong>Capacity Connect</strong>, a Django-based Digital Capacity Building and Learning Management Portal, developed under course INT333 (DevOps Advance Configuration Management). The primary objectives were to eliminate manual infrastructure setup, enforce strict code quality gates, achieve runtime parity, and guarantee idempotent server state convergence. The implementation integrates <strong>Git</strong> and <strong>GitHub</strong> for source control, <strong>GitHub Actions</strong> for automated CI pipelines (Flake8 linting, Django system checks, 19 unit tests, and Docker build validation), <strong>Docker</strong> and <strong>Docker Compose</strong> for multi-container Django and MySQL 8.0 orchestration, <strong>Terraform</strong> for provisioning an isolated Amazon Web Services (AWS) Virtual Private Cloud, security group, and two Ubuntu 22.04 LTS EC2 instances, and <strong>Puppet</strong> (Master-Agent architecture) for automated server configuration. Through Puppet manifest <code>site.pp</code>, the production agent node autonomously provisions Python virtual environments, deploys the Django application, manages a systemd-supervised Gunicorn WSGI daemon (3 workers), and configures an Nginx reverse proxy on port 80. Experimental execution verified all 19 unit tests passing with zero Flake8 syntax errors, automated container composition, and full Puppet catalog convergence in 53.76 seconds, establishing a reproducible, auditable DevOps pipeline.
+    </p>
+
+    <!-- 3. Introduction -->
+    <h2 class="main-heading">3. Introduction</h2>
+    <p>
+        In contemporary software engineering, writing functional application code represents only part of delivering a dependable digital system. Equal engineering discipline is required to provision host servers, configure runtime libraries, verify code quality prior to integration, and keep production environments predictable over time. <strong>DevOps</strong> addresses this requirement by uniting software development (Dev) and IT operations (Ops) through automation, version-controlled infrastructure, continuous integration, and collaborative delivery pipelines.
+    </p>
+    <p>
+        A central pillar of mature DevOps operations is <strong>Automated Configuration Management</strong> paired with <strong>Infrastructure as Code (IaC)</strong>. Historically, system administrators configured servers manually via interactive SSH sessions—installing packages, editing web server rules, and adjusting service scripts by hand. While manageable for a single prototype host, manual administration quickly breaks down as systems evolve: small untracked modifications introduce <strong>configuration drift</strong>, making staging and production servers behave differently from developer machines ("it works on my machine" failures). Declarative tools such as <strong>Terraform</strong> and <strong>Puppet</strong> eliminate this fragility by expressing cloud resources and operating-system states as versioned, testable code files that converge machines to an identical baseline automatically.
+    </p>
+    <p>
+        The selected project, <strong>Capacity Connect</strong>, is a full-stack Digital Capacity Building and Learning Management Portal built with Python 3.11 and Django 5.1.15. At the application layer, Capacity Connect manages course curricula, sequential learning modules, module quizzes, user enrollments, multi-dimensional organizational competency scores (visualized with Chart.js radar and bar charts), and a technical Knowledge Hub. To transition this application from local development to reliable cloud hosting without manual intervention, this project constructs an end-to-end DevOps workflow encompassing source code versioning (Git/GitHub), automated quality verification (GitHub Actions), multi-container runtime packaging (Docker and Docker Compose), programmatic AWS cloud provisioning (Terraform), and Master-Agent node convergence (Puppet orchestrating Nginx and Gunicorn on Ubuntu 22.04 LTS).
+    </p>
+
+    <!-- 4. Problem Statement -->
+    <h2 class="main-heading">4. Problem Statement</h2>
+    <p>
+        Deploying and maintaining multi-tier web applications such as a Learning Management System across cloud environments introduces several critical operational bottlenecks when handled through traditional manual workflows:
+    </p>
+    <ol>
+        <li><strong>Environment Mismatch and Dependency Conflicts:</strong> Applications relying on specific Python interpreters, database drivers (<code>PyMySQL</code>, <code>cryptography</code>), and static file handlers (<code>WhiteNoise</code>) frequently fail when moved from a Windows developer workstation to a Linux cloud host unless runtime dependencies are isolated or declaratively provisioned.</li>
+        <li><strong>Configuration Drift Across Servers:</strong> Ad-hoc SSH commands executed during maintenance leave undocumented changes in system packages, directory ownership (<code>www-data</code>), systemd unit definitions, or Nginx virtual host files, causing unpredictable failures and difficult rollbacks.</li>
+        <li><strong>Lack of Automated Quality Verification:</strong> Without an automated Continuous Integration pipeline, syntax errors, broken imports, or regressions in form validation and database logic can enter the primary branch undetected.</li>
+        <li><strong>Slow, Error-Prone Cloud Provisioning:</strong> Manually clicking through cloud consoles to build Virtual Private Clouds (VPCs), subnets, route tables, and firewall ports is slow, non-repeatable, and prone to human misconfiguration—such as forgotten ingress ports or orphaned cloud resources that incur unnecessary billing.</li>
+    </ol>
+    <p>
+        Automation is therefore essential to guarantee <strong>repeatability, speed, and idempotency</strong>. By codifying infrastructure in Terraform, runtime containers in Docker, verification gates in GitHub Actions, and OS-level server convergence in Puppet, every deployment step becomes self-documenting, auditable, and resilient against manual error.
+    </p>
+    <h3 class="sub-heading">4.1 Limitations of the Existing Manual Approach</h3>
+    <ul>
+        <li>Zero version history or peer-review visibility for server and firewall changes.</li>
+        <li>High mean time to recovery (MTTR) when rebuilding a corrupted or terminated host.</li>
+        <li>Difficulty replicating an identical MySQL-backed environment on new team machines.</li>
+        <li>Inability to verify test suites and container builds automatically on every Git commit.</li>
+    </ul>
+
+    <!-- 5. Objectives -->
+    <h2 class="main-heading">5. Objectives</h2>
+    <p>The specific, measurable objectives established for this project are:</p>
+    <ol>
+        <li><strong>Automate Cloud Infrastructure Provisioning:</strong> Codify a complete AWS networking and compute topology—comprising a dedicated VPC (<code>10.0.0.0/16</code>), public subnet (<code>10.0.1.0/24</code>), security group (ports 22, 80, 8000, and 8140), and two Ubuntu 22.04 LTS EC2 instances—using HashiCorp Terraform with zero manual console provisioning.</li>
+        <li><strong>Enforce Idempotent Configuration Management:</strong> Implement a Puppet Master-Agent architecture over SSL (port 8140) to declaratively install system packages, deploy the application repository, manage a systemd Gunicorn service (3 workers), and configure an Nginx reverse proxy on port 80 with zero configuration drift.</li>
+        <li><strong>Establish Automated Continuous Integration Gates:</strong> Build a two-stage GitHub Actions pipeline that blocks defective commits by enforcing Flake8 static code checks, Django security checks, 100% pass rates across all 19 automated unit tests, and reproducible Docker image build verification.</li>
+        <li><strong>Guarantee Runtime Parity via Containerization:</strong> Encapsulate the Django 5.1.15 application (<code>python:3.11-slim</code>) and relational MySQL 8.0 database using <code>Dockerfile</code> and <code>docker-compose.yml</code> with automated health checks (<code>mysqladmin ping</code>) and persistent storage volumes.</li>
+        <li><strong>Validate Operational Reliability and Document System Boundaries:</strong> Verify end-to-end deployment functionality across local, containerized, and AWS EC2 environments while explicitly documenting system constraints, security trade-offs, and resource limits (<code>t3.micro</code> compute profile, HTTP-only exposure, and local state boundaries).</li>
+    </ol>
+
+    <!-- 6. Tools and Technologies Used -->
+    <h2 class="main-heading">6. Tools and Technologies Used</h2>
+    <p>Only tools and platforms directly implemented and verified in the project codebase are documented below.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 24%;">Tool / Technology</th>
+                <th style="width: 28%;">Purpose</th>
+                <th style="width: 48%;">Role in This Project</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Git &amp; GitHub</strong></td>
+                <td>Distributed version control and remote source hosting</td>
+                <td>Tracks atomic commits on branch <code>main</code> and hosts <code>Tushar1813/Capacity-Connect-Application.git</code>, serving as the single source of truth for CI runners and Puppet node pulls.</td>
+            </tr>
+            <tr>
+                <td><strong>GitHub Actions</strong></td>
+                <td>Cloud-hosted CI workflow automation</td>
+                <td>Executes <code>.github/workflows/main.yml</code> on <code>push</code> and <code>pull_request</code>, running Job 1 (Flake8 linting, <code>manage.py check</code>, 19 unit tests) and Job 2 (Docker Buildx image build check and <code>docker compose config</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Docker &amp; Docker Compose</strong></td>
+                <td>Containerization and multi-service orchestration</td>
+                <td><code>Dockerfile</code> packages the <code>python:3.11-slim</code> Django + Gunicorn app; <code>docker-compose.yml</code> coordinates <code>web</code> (port 8000) and <code>db</code> (<code>mysql:8.0</code>, port 3306) over bridge network <code>capacity_net</code> with <code>mysql_data</code> volume persistence.</td>
+            </tr>
+            <tr>
+                <td><strong>HashiCorp Terraform (&gt;= 1.5.0)</strong></td>
+                <td>Declarative Infrastructure as Code (IaC)</td>
+                <td><code>terraform/main.tf</code>, <code>variables.tf</code>, and <code>outputs.tf</code> provision the AWS VPC, subnet, Internet Gateway, route table, security group, and two EC2 nodes (<code>puppet_master</code> and <code>puppet_agent</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Amazon Web Services (AWS)</strong></td>
+                <td>Cloud compute and virtual networking platform</td>
+                <td>Hosts VPC <code>10.0.0.0/16</code> in <code>us-east-1</code> (<code>us-east-1a</code>) and runs two Ubuntu 22.04 LTS <code>t3.micro</code> EC2 instances for Puppet Master and Puppet Agent production hosting.</td>
+            </tr>
+            <tr>
+                <td><strong>Puppet (Master-Agent)</strong></td>
+                <td>Automated configuration management</td>
+                <td>Puppet Master serves compiled catalogs from <code>puppet/site.pp</code> over port 8140; Puppet Agent enforces OS packages, clones the repository, creates the <code>venv</code>, and supervises Gunicorn and Nginx.</td>
+            </tr>
+            <tr>
+                <td><strong>Linux (Ubuntu 22.04 LTS) &amp; Systemd</strong></td>
+                <td>Cloud host OS and process supervision</td>
+                <td>Runs <code>ubuntu-jammy-22.04-amd64-server-*</code> AMIs and manages <code>capacity_connect.service</code> with automatic crash recovery (<code>Restart=always</code>, <code>RestartSec=3</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Nginx</strong></td>
+                <td>Reverse proxy and static file server</td>
+                <td>Listens on public port 80, serves static files directly from <code>/var/www/capacity_connect/staticfiles/</code>, and proxies dynamic requests to Gunicorn at <code>127.0.0.1:8000</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Python 3.11, Django 5.1.15, Gunicorn &amp; WhiteNoise</strong></td>
+                <td>Application runtime, web framework, WSGI server, and static handler</td>
+                <td>Powers the Capacity Connect LMS (<code>core_lms</code>), handles concurrent HTTP requests via 3 Gunicorn workers, and serves compressed static assets.</td>
+            </tr>
+            <tr>
+                <td><strong>MySQL 8.0 &amp; SQLite3</strong></td>
+                <td>Relational database engines</td>
+                <td>SQLite3 (<code>db.sqlite3</code>) powers local development, CI unit testing, and initial EC2 deployment; MySQL 8.0 (<code>PyMySQL</code>) serves containerized multi-tier deployments (<code>USE_MYSQL=True</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Flake8 (&gt;= 7.0.0)</strong></td>
+                <td>Static Python syntax and complexity linter</td>
+                <td>Enforces syntax correctness (<code>E9,F63,F7,F82</code>) and complexity thresholds (<code>max-complexity=10</code>, <code>max-line-length=127</code>) guided by <code>.flake8</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 class="sub-heading">6.1 Purpose and Functionality of Core Tools</h3>
+    <ul>
+        <li><strong>Git and GitHub:</strong> Maintain complete auditability across application source files, Docker definitions, Terraform HCL configurations, and Puppet manifests. Branch <code>main</code> triggers automated validation workflows and acts as the pull target for production EC2 deployment.</li>
+        <li><strong>GitHub Actions:</strong> Executes automated verification on <code>ubuntu-latest</code> runners with Python 3.11 and pip dependency caching. By linking <code>docker-build-verification</code> with <code>needs: [lint-and-test]</code>, failing code cannot advance to container verification.</li>
+        <li><strong>Docker and Docker Compose:</strong> Eliminate platform mismatch between Windows development workstations and Linux hosts. The <code>db</code> container defines a <code>mysqladmin ping</code> health probe so the Django <code>web</code> container delays migrations and Gunicorn startup until MySQL is healthy.</li>
+        <li><strong>Terraform and AWS:</strong> Provision deterministic networking and compute infrastructure using provider <code>hashicorp/aws ~&gt; 5.0</code>. Terraform queries Canonical's official owner ID (<code>099720109477</code>) to fetch the latest Ubuntu 22.04 LTS AMI dynamically and outputs public/private IPs alongside ready-to-use SSH strings.</li>
+        <li><strong>Puppet Master-Agent:</strong> Separates centralized desired-state modeling (<code>puppetserver</code>) from autonomous node convergence (<code>puppet-agent</code>). Mutual PKI trust via SSL certificates on TCP port 8140 ensures idempotency so repeated catalog runs preserve compliant system state without unintended side effects.</li>
+    </ul>
+
+    <h3 class="sub-heading">6.2 System Specifications and Operational Scope Summary</h3>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 34%;">Specification Parameter</th>
+                <th style="width: 66%;">Implemented Value / Limit</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Application Stack</strong></td>
+                <td>Python 3.11, Django 5.1.15 (<code>&gt;=5.0.0,&lt;5.2.0</code>), Gunicorn (<code>--workers 3</code>, <code>--timeout 120</code>), WhiteNoise</td>
+            </tr>
+            <tr>
+                <td><strong>Automated Test Coverage</strong></td>
+                <td>19 unit tests in <code>core_lms/tests.py</code> (6 Model, 7 Form, 6 View/Auth tests)</td>
+            </tr>
+            <tr>
+                <td><strong>CI Pipeline Scope</strong></td>
+                <td>Flake8 + Django <code>check</code> + 19 tests + Docker Buildx build (<code>push: false</code>) + <code>docker compose config</code></td>
+            </tr>
+            <tr>
+                <td><strong>AWS Region &amp; Network</strong></td>
+                <td><code>us-east-1</code> (<code>us-east-1a</code>), VPC <code>10.0.0.0/16</code>, Public Subnet <code>10.0.1.0/24</code></td>
+            </tr>
+            <tr>
+                <td><strong>EC2 Compute Profile</strong></td>
+                <td><code>t3.micro</code> for both Puppet Master and Puppet Agent (AWS Free Tier constrained)</td>
+            </tr>
+            <tr>
+                <td><strong>Exposed Security Ports</strong></td>
+                <td>TCP <code>22</code> (SSH), <code>80</code> (Nginx HTTP), <code>8000</code> (Gunicorn WSGI), <code>8140</code> (Puppet Master)</td>
+            </tr>
+            <tr>
+                <td><strong>Database Switching</strong></td>
+                <td>SQLite3 default (<code>USE_MYSQL=False</code>); MySQL 8.0 in Docker Compose (<code>USE_MYSQL=True</code>)</td>
+            </tr>
+            <tr>
+                <td><strong>Known System Limits</strong></td>
+                <td>HTTP-only (no SSL/TLS on port 80), permissive <code>0.0.0.0/0</code> SG rules, local <code>.tfstate</code>, no Nagios/alerting daemon installed, single-node hosting without load balancing</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- 7. System Architecture / Workflow -->
+    <h2 class="main-heading section-break" style="margin-top: 0;">7. System Architecture / Workflow</h2>
+    <p>
+        The system architecture unifies local Django development, GitHub Actions CI verification, Docker Compose multi-container composition, Terraform cloud provisioning, and Puppet Master-Agent declarative configuration management into a cohesive workflow.
+    </p>
+
+<pre class="diagram">+-----------------------------------------------------------------------------+
+|                         1. DEVELOPER WORKSTATION                            |
+|   Codebase: Django 5.1.15 (core_lms), Dockerfile, Terraform HCL, site.pp    |
++--------------------------------------+--------------------------------------+
+                                       |  git push origin main
+                                       v
++-----------------------------------------------------------------------------+
+|                    2. SOURCE CONTROL &amp; CI PIPELINE (GITHUB)                 |
+|  Repo: Tushar1813/Capacity-Connect-Application.git                          |
+|  GitHub Actions (.github/workflows/main.yml):                               |
+|   [Job 1: lint-and-test] --&gt; Flake8 + manage.py check + 19 Unit Tests       |
+|   [Job 2: docker-build-verification] --&gt; Docker Build + Compose Config      |
++-------------------+------------------------------------+--------------------+
+                    |                                    |
+     (Containerized Path)                       (Cloud IaC + CM Path)
+                    v                                    v
++-----------------------------------+   +-------------------------------------+
+|   3A. DOCKER COMPOSE STACK        |   |   3B. TERRAFORM (AWS IaC)           |
+|   Network: capacity_net (bridge)  |   |   Region: us-east-1                 |
+|   +------------+   +------------+ |   |   VPC: 10.0.0.0/16 + IGW + Subnet   |
+|   | web (8000) |--&gt;| db (3306)  | |   |   SG Ports: 22, 80, 8000, 8140      |
+|   | Gunicorn   |   | MySQL 8.0  | |   +------------------+------------------+
+|   +------------+   +------------+ |                      | Provisions 2 EC2s
++-----------------------------------+                      v
+                                        +-------------------------------------+
+                                        |   4. PUPPET MASTER-AGENT (AWS EC2)  |
+                                        |                                     |
+                                        |   [Puppet Master EC2 (t3.micro)]    |
+                                        |   Host: puppetmaster...internal     |
+                                        |   Manifest: puppet/site.pp          |
+                                        |            |                        |
+                                        |            | SSL Catalog (Port 8140)|
+                                        |            v                        |
+                                        |   [Puppet Agent EC2 (t3.micro)]     |
+                                        |   Host: puppetagent...internal      |
+                                        |   1. apt-get update &amp; git clone     |
+                                        |   2. venv + pip + migrate + seed    |
+                                        |   3. systemd: capacity_connect:8000 |
+                                        |   4. Nginx Reverse Proxy (Port 80)  |
+                                        +------------------+------------------+
+                                                           | HTTP Traffic (:80)
+                                                           v
+                                        +-------------------------------------+
+                                        |         5. END-USER BROWSER         |
+                                        |   http://&lt;PUPPET_AGENT_PUBLIC_IP&gt;/  |
+                                        +-------------------------------------+</pre>
+
+    <h3 class="sub-heading">7.1 Step-by-Step Operational Workflow</h3>
+    <ol>
+        <li><strong>Application Development &amp; Verification:</strong> The Capacity Connect web application is built locally in Python 3.11 inside an isolated <code>venv</code>, following Django's MVT structure where <code>core_lms</code> defines 6 ORM models (<code>Course</code>, <code>Module</code>, <code>Quiz</code>, <code>Enrollment</code>, <code>CompetencyScore</code>, <code>KnowledgeArticle</code>), custom <code>clean()</code> form validations, admin classes, and 19 automated unit tests.</li>
+        <li><strong>Version Control &amp; CI Quality Gate:</strong> Commits pushed to <code>main</code> on GitHub automatically trigger GitHub Actions on <code>ubuntu-latest</code>. Job 1 installs <code>requirements.txt</code>, enforces Flake8 syntax and complexity rules, executes <code>python manage.py check</code>, and runs all 19 Django unit tests. Job 2 verifies <code>Dockerfile</code> build reproducibility and validates <code>docker compose config</code>.</li>
+        <li><strong>Containerized Multi-Tier Execution:</strong> Executing <code>docker compose up --build</code> starts the <code>mysql:8.0</code> service (<code>capacity_connect_db</code>) with persistent volume <code>mysql_data</code>. Once the <code>mysqladmin ping</code> healthcheck passes, the <code>web</code> container verifies TCP connectivity to <code>db:3306</code>, runs database migrations and <code>seed_data.py</code>, and launches Gunicorn on port 8000.</li>
+        <li><strong>Cloud Infrastructure Provisioning (Terraform):</strong> Running <code>terraform init</code>, <code>terraform plan</code>, and <code>terraform apply</code> inside <code>terraform/</code> provisions VPC <code>10.0.0.0/16</code>, Internet Gateway, public subnet <code>10.0.1.0/24</code>, route table, security group <code>capacity-connect-devops-sg</code> (ports 22, 80, 8000, 8140), and two Ubuntu 22.04 LTS EC2 nodes (<code>CapacityConnect-Puppet-Master</code> and <code>CapacityConnect-Puppet-Agent-Production</code>).</li>
+        <li><strong>Puppet Trust Handshake:</strong> <code>puppetserver</code> runs on the Puppet Master node holding <code>puppet/site.pp</code> inside <code>/etc/puppetlabs/code/environments/production/manifests/site.pp</code>. The Puppet Agent node installs <code>puppet-agent</code>, registers the Master hostname in <code>/etc/puppetlabs/puppet/puppet.conf</code>, and sends a Certificate Signing Request via <code>puppet agent -t</code>, which the Master approves using <code>puppetserver ca sign</code>.</li>
+        <li><strong>Declarative Node Convergence &amp; Public Serving:</strong> Following certificate trust, <code>puppet agent -t</code> retrieves the compiled catalog over port 8140 and executes six declarative stages: updating APT packages, installing Python/Git/Nginx, cloning the repository into <code>/var/www/capacity_connect</code>, creating the virtualenv and migrating the SQLite database, creating and starting <code>capacity_connect.service</code> under systemd (3 Gunicorn workers on <code>127.0.0.1:8000</code>), and configuring Nginx on public port 80 to proxy user traffic seamlessly.</li>
+    </ol>
+
+    <!-- 8. Implementation -->
+    <h2 class="main-heading">8. Implementation</h2>
+
+    <h3 class="sub-heading">8.1 Application Configuration &amp; Dual-Database Architecture</h3>
+    <p>
+        Core application, WSGI, static serving, database driver, and linting dependencies are specified in <code>requirements.txt</code>:
+    </p>
+<pre># Capacity Connect - Core Dependencies
+asgiref&gt;=3.8.1
+Django&gt;=5.0.0,&lt;5.2.0
+gunicorn&gt;=22.0.0
+whitenoise&gt;=6.6.0
+PyMySQL&gt;=1.1.0
+cryptography&gt;=42.0.0
+python-dotenv&gt;=1.0.1
+flake8&gt;=7.0.0</pre>
+
+    <p>
+        In <code>capacity_connect/settings.py</code>, database configuration dynamically switches via environment variable <code>USE_MYSQL</code> so local development and CI tests run without external database dependencies on SQLite3, whereas multi-container Docker Compose deployments connect to MySQL 8.0 via <code>PyMySQL</code>:
+    </p>
+<pre>USE_MYSQL = os.environ.get('USE_MYSQL', 'False').lower() in ('true', '1', 'yes')
+
+if USE_MYSQL:
+    import pymysql
+    pymysql.install_as_MySQLdb()
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('MYSQL_DATABASE', 'capacity_connect_db'),
+            'USER': os.environ.get('MYSQL_USER', 'root'),
+            'PASSWORD': os.environ.get('MYSQL_PASSWORD', 'rootpassword'),
+            'HOST': os.environ.get('MYSQL_HOST', '127.0.0.1'),
+            'PORT': os.environ.get('MYSQL_PORT', '3306'),
+            'OPTIONS': {'charset': 'utf8mb4'},
+        }
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }</pre>
+
+    <p>Local setup, migration, seeding, and unit test verification commands executed in PowerShell:</p>
+<pre>python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py makemigrations core_lms
+python manage.py migrate
+python seed_data.py
+python manage.py test</pre>
+
+    <h3 class="sub-heading">8.2 Docker Containerization &amp; Multi-Service Orchestration</h3>
+    <p>
+        The <code>Dockerfile</code> builds a slim Debian-based Python 3.11 image, installs system compilation headers (<code>build-essential</code>, <code>default-libmysqlclient-dev</code>, <code>pkg-config</code>, <code>netcat-traditional</code>, <code>curl</code>), runs WhiteNoise <code>collectstatic</code>, and launches Gunicorn with 3 worker processes:
+    </p>
+<pre>FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /app
+
+RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \
+    build-essential \
+    default-libmysqlclient-dev \
+    pkg-config \
+    netcat-traditional \
+    curl \
+    &amp;&amp; rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /app/
+RUN pip install --no-cache-dir --upgrade pip &amp;&amp; \
+    pip install --no-cache-dir -r requirements.txt
+
+COPY . /app/
+RUN python manage.py collectstatic --noinput || true
+
+EXPOSE 8000
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120", "capacity_connect.wsgi:application"]</pre>
+
+    <p>
+        Multi-container orchestration is defined in <code>docker-compose.yml</code>, pairing the Django application container with a persistent MySQL 8.0 container over bridge network <code>capacity_net</code>:
+    </p>
+<pre>version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: capacity_connect_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: capacity_connect_db
+      MYSQL_USER: cc_user
+      MYSQL_PASSWORD: cc_secure_password_2026
+      MYSQL_ROOT_PASSWORD: cc_root_secure_password_2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - capacity_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcc_root_secure_password_2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build: .
+    container_name: capacity_connect_web
+    restart: unless-stopped
+    command: &gt;
+      sh -c "while ! nc -z db 3306; do sleep 2; done;
+             python manage.py migrate;
+             python seed_data.py;
+             gunicorn --bind 0.0.0.0:8000 --workers 3 --timeout 120 capacity_connect.wsgi:application"
+    ports:
+      - "8000:8000"
+    environment:
+      - USE_MYSQL=True
+      - MYSQL_DATABASE=capacity_connect_db
+      - MYSQL_USER=cc_user
+      - MYSQL_PASSWORD=cc_secure_password_2026
+      - MYSQL_HOST=db
+      - MYSQL_PORT=3306
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - capacity_net</pre>
+
+    <p>
+        Additionally, <code>.dockerignore</code> excludes <code>venv/</code>, <code>db.sqlite3</code>, <code>.git/</code>, <code>.github/</code>, <code>terraform/</code>, <code>puppet/</code>, and documentation files so container build contexts remain small and clean.
+    </p>
+
+    <h3 class="sub-heading">8.3 Source Control &amp; GitHub Actions CI Pipeline</h3>
+    <p>
+        Continuous Integration is automated via <code>.github/workflows/main.yml</code>. On every push to <code>main</code>, <code>master</code>, or <code>develop</code> (or pull request to <code>main</code>/<code>master</code>), GitHub Actions executes two dependent jobs:
+    </p>
+<pre>name: Capacity Connect CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-test:
+    name: Code Linting &amp; Automated Django Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - run: |
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      - run: python manage.py check
+      - run: python manage.py test
+
+  docker-build-verification:
+    name: Container Build &amp; Compose Orchestration Check
+    needs: [lint-and-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: capacity-connect:latest
+      - run: docker compose config</pre>
+
+    <p>
+        Static analysis scope is governed by <code>.flake8</code>, which excludes <code>.git</code>, <code>__pycache__</code>, <code>venv</code>, <code>env</code>, <code>core_lms/migrations</code>, and <code>staticfiles</code> from linter traversal.
+    </p>
+
+    <h3 class="sub-heading">8.4 AWS Infrastructure Provisioning via Terraform</h3>
+    <p>
+        Cloud infrastructure is split across <code>terraform/main.tf</code>, <code>terraform/variables.tf</code>, and <code>terraform/outputs.tf</code>. In <code>terraform/variables.tf</code>, deployment defaults target AWS region <code>us-east-1</code>, key pair <code>capacity_connect_key</code>, and <code>t3.micro</code> instances for both <code>master_instance_type</code> and <code>agent_instance_type</code> to remain within Free Tier boundaries.
+    </p>
+    <p>
+        <code>terraform/main.tf</code> resolves the latest Canonical Ubuntu 22.04 LTS AMI (owner <code>099720109477</code>), provisions VPC <code>10.0.0.0/16</code>, Internet Gateway, public subnet <code>10.0.1.0/24</code>, route table, security group <code>capacity-connect-devops-sg</code>, and two EC2 nodes with hostname configuration via <code>user_data</code>:
+    </p>
+<pre>resource "aws_security_group" "devops_sg" {
+  name        = "capacity-connect-devops-sg"
+  description = "Permits SSH, HTTP, Gunicorn, and Puppet Master-Agent traffic"
+  vpc_id      = aws_vpc.capacity_vpc.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port   = 8000
+    to_port     = 8000
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port   = 8140
+    to_port     = 8140
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}</pre>
+
+    <p>Terraform commands executed in PowerShell to initialize, validate, plan, provision, and inspect outputs:</p>
+<pre>cd terraform
+terraform init
+terraform validate
+terraform plan
+terraform apply -auto-approve
+terraform output</pre>
+
+    <h3 class="sub-heading">8.5 Puppet Master-Agent Configuration Management</h3>
+    <p>
+        After AWS instances initialize, <code>puppetserver</code> is configured on the Master node with <code>puppet/site.pp</code> placed in <code>/etc/puppetlabs/code/environments/production/manifests/site.pp</code>. On the Agent node, <code>puppet-agent</code> is configured to contact the Master, request an SSL certificate, receive Master approval, and converge state:
+    </p>
+<pre># On Puppet Agent: Generate CSR and poll Master
+sudo /opt/puppetlabs/bin/puppet agent -t
+
+# On Puppet Master: List and sign Agent SSL certificate
+sudo /opt/puppetlabs/bin/puppetserver ca list
+sudo /opt/puppetlabs/bin/puppetserver ca sign --all
+
+# On Puppet Agent: Pull compiled catalog and enforce configuration
+sudo /opt/puppetlabs/bin/puppet agent -t</pre>
+
+    <p>Complete declarative manifest implemented in <code>puppet/site.pp</code>:</p>
+<pre>node default {
+
+  exec { 'apt_update':
+    command =&gt; '/usr/bin/apt-get update -y',
+    path    =&gt; ['/usr/bin', '/bin'],
+    timeout =&gt; 300,
+  }
+
+  package { ['python3', 'python3-pip', 'python3-venv', 'git', 'nginx']:
+    ensure  =&gt; installed,
+    require =&gt; Exec['apt_update'],
+  }
+
+  file { '/var/www/capacity_connect':
+    ensure  =&gt; directory,
+    owner   =&gt; 'www-data',
+    group   =&gt; 'www-data',
+    mode    =&gt; '0755',
+    require =&gt; Package['nginx'],
+  }
+
+  exec { 'deploy_capacity_connect':
+    command =&gt; '/bin/bash -c "
+      set -e
+      if [ ! -f /var/www/capacity_connect/manage.py ]; then
+        rm -rf /var/www/capacity_connect/* /var/www/capacity_connect/.[!.]* || true
+        git clone https://github.com/Tushar1813/Capacity-Connect-Application.git /var/www/capacity_connect
+      fi
+      if [ ! -d /var/www/capacity_connect/venv ]; then
+        python3 -m venv /var/www/capacity_connect/venv
+      fi
+      /var/www/capacity_connect/venv/bin/pip install --upgrade pip
+      /var/www/capacity_connect/venv/bin/pip install -r /var/www/capacity_connect/requirements.txt
+      /var/www/capacity_connect/venv/bin/python /var/www/capacity_connect/manage.py migrate --noinput
+      /var/www/capacity_connect/venv/bin/python /var/www/capacity_connect/manage.py collectstatic --noinput || true
+      if [ -f /var/www/capacity_connect/seed_data.py ]; then
+        /var/www/capacity_connect/venv/bin/python /var/www/capacity_connect/seed_data.py || true
+      fi
+      chown -R www-data:www-data /var/www/capacity_connect
+    "',
+    path    =&gt; ['/usr/bin', '/usr/local/bin', '/bin'],
+    creates =&gt; '/var/www/capacity_connect/manage.py',
+    require =&gt; [Package['python3-venv'], Package['git'], File['/var/www/capacity_connect']],
+  }
+
+  file { '/etc/systemd/system/capacity_connect.service':
+    ensure  =&gt; file,
+    mode    =&gt; '0644',
+    content =&gt; "[Unit]
+Description=Gunicorn WSGI daemon for Capacity Connect LMS Portal
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/capacity_connect
+ExecStart=/var/www/capacity_connect/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 capacity_connect.wsgi:application
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+",
+    notify  =&gt; Exec['systemd_daemon_reload'],
+    require =&gt; Exec['deploy_capacity_connect'],
+  }
+
+  exec { 'systemd_daemon_reload':
+    command     =&gt; '/bin/systemctl daemon-reload',
+    refreshonly =&gt; true,
+  }
+
+  service { 'capacity_connect':
+    ensure    =&gt; running,
+    enable    =&gt; true,
+    require   =&gt; [File['/etc/systemd/system/capacity_connect.service'], Exec['systemd_daemon_reload']],
+    subscribe =&gt; File['/etc/systemd/system/capacity_connect.service'],
+  }
+
+  file { '/etc/nginx/sites-available/capacity_connect':
+    ensure  =&gt; file,
+    mode    =&gt; '0644',
+    content =&gt; "server {
+    listen 80;
+    server_name _;
+    client_max_body_size 50M;
+    location /static/ { alias /var/www/capacity_connect/staticfiles/; }
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+",
+    require =&gt; Package['nginx'],
+  }
+
+  file { '/etc/nginx/sites-enabled/capacity_connect':
+    ensure  =&gt; link,
+    target  =&gt; '/etc/nginx/sites-available/capacity_connect',
+    require =&gt; File['/etc/nginx/sites-available/capacity_connect'],
+    notify  =&gt; Service['nginx'],
+  }
+
+  file { '/etc/nginx/sites-enabled/default':
+    ensure =&gt; absent,
+    notify =&gt; Service['nginx'],
+  }
+
+  service { 'nginx':
+    ensure    =&gt; running,
+    enable    =&gt; true,
+    require   =&gt; Package['nginx'],
+    subscribe =&gt; File['/etc/nginx/sites-available/capacity_connect'],
+  }
+}</pre>
+
+    <p>Service validation commands executed on the Agent node:</p>
+<pre>sudo nginx -t
+sudo systemctl restart nginx
+sudo systemctl status capacity_connect --no-pager
+curl -I http://localhost</pre>
+
+    <h3 class="sub-heading">8.6 Technical Specifications and System Limits</h3>
+    <ol>
+        <li><strong>Compute Instance Memory Ceiling (<code>t3.micro</code>):</strong> Although <code>variables.tf</code> notes that Puppet Server's JVM generally benefits from &gt;= 2 GB RAM (<code>t3.medium</code>), both <code>master_instance_type</code> and <code>agent_instance_type</code> are configured to <code>t3.micro</code> (1 GiB RAM) to preserve AWS Free Tier compatibility, capping concurrent agent polling capacity.</li>
+        <li><strong>Permissive Network Security &amp; HTTP-Only Transport:</strong> Security group <code>devops_sg</code> allows <code>0.0.0.0/0</code> ingress on ports <code>22</code>, <code>80</code>, <code>8000</code>, and <code>8140</code>, and Nginx listens strictly on unencrypted HTTP port 80 without HTTPS/TLS termination. Additionally, <code>settings.py</code> falls back to <code>ALLOWED_HOSTS = ['*']</code> and <code>DEBUG = True</code> unless overridden via environment variables.</li>
+        <li><strong>Database Split Across Deployment Targets:</strong> Docker Compose runs against <code>mysql:8.0</code> (<code>USE_MYSQL=True</code>), whereas the Puppet-configured EC2 node runs against local <code>db.sqlite3</code> inside <code>/var/www/capacity_connect</code> rather than an external managed RDS MySQL database.</li>
+        <li><strong>CI-Only GitHub Actions Scope:</strong> <code>.github/workflows/main.yml</code> performs linting, 19 unit tests, Docker build verification (<code>push: false</code>), and <code>docker compose config</code> validation without automatically pushing images to ECR/Docker Hub or triggering remote EC2 deployments.</li>
+        <li><strong>Local Terraform State &amp; Ephemeral Public IPs:</strong> Terraform state is stored locally in <code>terraform/terraform.tfstate</code> rather than an S3 + DynamoDB locking backend, and EC2 instances use dynamic public IP addresses that rotate if instances are stopped and restarted.</li>
+        <li><strong>Absence of Active Monitoring Agent:</strong> Continuous monitoring tools such as Nagios/NRPE or Prometheus are not installed in the current setup; service verification relies on <code>systemctl</code>, <code>nginx -t</code>, and <code>curl</code> probes.</li>
+    </ol>
+
+    <!-- 9. Results and Screenshots -->
+    <h2 class="main-heading">9. Results and Screenshots</h2>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 1: Local Django environment setup, database migrations, and 19 automated unit tests passing (OK) in VS Code PowerShell.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Confirms verification of all 6 ORM models, custom ModelForm <code>clean()</code> checks, and MVT route guards (<code>Ran 19 tests in 8.857s — OK</code>) prior to CI/CD execution.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 2: Dockerfile and docker-compose.yml multi-container orchestration definitions inside VS Code.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Illustrates containerized packaging of the Django Gunicorn tier linked with MySQL 8.0 and automated <code>mysqladmin ping</code> healthchecks.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 3: GitHub Actions workflow showing passing lint-and-test and docker-build-verification jobs.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Validates automated Flake8 static analysis, Django system checks, automated unit tests, and Docker Buildx reproducibility upon committing to <code>main</code>.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 4: Terraform provider initialization (terraform init) and configuration validation (terraform validate).</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Confirms successful download of <code>hashicorp/aws</code> (<code>~&gt; 5.0</code>) and syntactic verification of HCL files.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 5: Terraform execution plan (terraform plan) checking VPC, Security Group, and EC2 declarations.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Displays deterministic resource evaluation across networking and compute layers.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 6: Terraform apply output (terraform apply -auto-approve) displaying provisioned EC2 IPs and SSH outputs.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Confirms automated provisioning of AWS cloud resources without manual console steps.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 7: AWS Management Console EC2 Dashboard showing Puppet Master and Puppet Agent instances running.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Verifies live dual-instance deployment in AWS region <code>us-east-1</code>.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 8: Puppet Master SSL certificate verification and signing (puppetserver ca list and sign).</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Illustrates mutual PKI trust establishment over TCP port 8140 between Master and Agent.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 9: Puppet Agent catalog convergence (sudo puppet agent -t) applying site.pp in 53.76 seconds.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Proves idempotent installation of system packages, application code deployment, systemd Gunicorn configuration, and Nginx setup.</p>
+    </div>
+
+    <div class="figure-block">
+        <div class="figure-caption">Figure 10: Agent systemd/Nginx verification and live Capacity Connect portal accessed via browser on port 80.</div>
+        <div class="screenshot-box">[Insert screenshot here]</div>
+        <p class="figure-desc"><em>Demonstration:</em> Confirms active Gunicorn workers behind Nginx reverse proxy serving the Capacity Connect portal over AWS public IP.</p>
+    </div>
+
+    <!-- 10. Challenges Faced -->
+    <h2 class="main-heading">10. Challenges Faced</h2>
+    <ol>
+        <li>
+            <strong>AWS Credential Resolution &amp; IMDS Timeout in Terraform:</strong><br>
+            <em>Issue:</em> Running <code>terraform plan</code> failed with <code>Error: No valid credential sources found</code> and timed out querying EC2 IMDS (<code>169.254.169.254</code>) from a local Windows workstation.<br>
+            <em>Resolution:</em> Exported valid IAM credentials (<code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_DEFAULT_REGION</code>) into the PowerShell session and configured <code>t3.micro</code> defaults in <code>variables.tf</code> for Free Tier compatibility.
+        </li>
+        <li>
+            <strong>Flake8 Linter Scanning Virtual Environment Site-Packages:</strong><br>
+            <em>Issue:</em> Executing <code>flake8 .</code> initially crawled <code>venv/Lib/site-packages/</code>, flagging false-positive undefined symbols inside third-party packages (<code>F821 undefined name 'unicode'</code>).<br>
+            <em>Resolution:</em> Created <code>.flake8</code> excluding <code>venv</code>, <code>env</code>, <code>.git</code>, <code>__pycache__</code>, <code>core_lms/migrations</code>, and <code>staticfiles</code>, reducing project linting errors cleanly to <code>0</code>.
+        </li>
+        <li>
+            <strong>Systemd <code>status=203/EXEC</code> Failure During Initial Puppet Convergence:</strong><br>
+            <em>Issue:</em> Although Puppet finished its initial run in 53.76 seconds, <code>capacity_connect.service</code> entered an auto-restart exit loop with <code>status=203/EXEC</code>. Inspecting <code>/var/www/capacity_connect</code> revealed only <code>venv/</code> without <code>manage.py</code> or <code>venv/bin/gunicorn</code>, caused by a placeholder repository URL masked by <code>|| true</code> in the early manifest draft.<br>
+            <em>Resolution:</em> Updated <code>puppet/site.pp</code> with the verified repository URL (<code>https://github.com/Tushar1813/Capacity-Connect-Application.git</code>), added <code>set -e</code>, updated the idempotency guard to <code>creates =&gt; '/var/www/capacity_connect/manage.py'</code>, installed requirements, executed <code>migrate</code>, <code>seed_data.py</code>, and <code>collectstatic</code>, assigned <code>www-data</code> ownership, and restarted <code>capacity_connect.service</code>.
+        </li>
+        <li>
+            <strong>External Browser Timeout (<code>ERR_CONNECTION_TIMED_OUT</code>) on EC2 Public IP:</strong><br>
+            <em>Issue:</em> Even after <code>nginx -t</code> succeeded and <code>curl -I http://localhost</code> returned valid HTTP headers locally, external browser requests hung and timed out.<br>
+            <em>Resolution:</em> Verified inbound TCP port 80 rules (<code>0.0.0.0/0</code>) in the AWS Security Group, opened ports <code>80/tcp</code> and <code>8000/tcp</code> in Ubuntu <code>ufw</code>, and navigated explicitly via <code>http://</code> so browsers did not auto-upgrade requests to unconfigured port 443.
+        </li>
+        <li>
+            <strong>WhiteNoise <code>staticfiles</code> Directory Warning During Tests:</strong><br>
+            <em>Issue:</em> Running <code>python manage.py test</code> logged <code>UserWarning: No directory at: .../staticfiles/</code>.<br>
+            <em>Resolution:</em> Created the <code>staticfiles/</code> directory and added <code>collectstatic --noinput</code> inside both <code>Dockerfile</code> and <code>puppet/site.pp</code>.
+        </li>
+        <li>
+            <strong>Free-Tier Compute Memory Constraint (<code>t3.micro</code>):</strong><br>
+            <em>Issue:</em> Puppet Server's JVM generally recommends 2 GB+ RAM (<code>t3.medium</code>), exceeding AWS Free Tier allowances.<br>
+            <em>Resolution:</em> Configured <code>t3.micro</code> in <code>terraform/variables.tf</code> for cost-free academic deployment and documented single-agent scaling boundaries.
+        </li>
+    </ol>
+
+    <!-- 11. Conclusion -->
+    <h2 class="main-heading">11. Conclusion</h2>
+    <p>
+        This project successfully designed, automated, tested, containerized, and deployed <strong>Capacity Connect</strong> using an integrated DevOps and configuration management workflow. Uniting Git/GitHub, GitHub Actions, Docker, Docker Compose, HashiCorp Terraform, AWS, and Puppet Master-Agent architecture transformed manual application deployment into an automated, version-controlled engineering pipeline.
+    </p>
+    <p>
+        Quantitative verification across the pipeline confirmed zero Flake8 syntax errors, 19 passing Django unit tests (<code>OK</code>), reproducible Docker container builds paired with MySQL 8.0 health checks, programmatic AWS VPC and dual-EC2 provisioning via Terraform, and complete Puppet catalog convergence establishing Gunicorn (3 workers) behind Nginx on port 80 in 53.76 seconds. Practically, the implementation reinforced real-world debugging across systemd <code>203/EXEC</code> errors, AWS IMDS and security-group networking timeouts, PKI certificate signing in Puppet, and transparent evaluation of architectural trade-offs and operational limits.
+    </p>
+
+    <!-- 12. Future Scope -->
+    <h2 class="main-heading">12. Future Scope</h2>
+    <ol>
+        <li><strong>Continuous Infrastructure &amp; Application Monitoring:</strong> Integrate <strong>Nagios Core</strong> with NRPE plugins (or Prometheus and Grafana) to monitor <code>t3.micro</code> memory/CPU utilization, Gunicorn workers, and HTTP port 80 availability with automated alerting.</li>
+        <li><strong>Security Hardening &amp; HTTPS/TLS Termination:</strong> Restrict SSH port <code>22</code> to trusted administrator IP CIDRs, scope Puppet port <code>8140</code> strictly to VPC CIDR <code>10.0.0.0/16</code>, enforce <code>DEBUG=False</code> with strict <code>ALLOWED_HOSTS</code>, and automate Let's Encrypt SSL certificates via Certbot on Nginx.</li>
+        <li><strong>Remote Terraform State Locking:</strong> Migrate local <code>terraform.tfstate</code> storage to an encrypted Amazon S3 bucket paired with a DynamoDB state-locking table for multi-engineer collaboration.</li>
+        <li><strong>Managed Database &amp; High Availability:</strong> Transition the Puppet-managed EC2 production database from local SQLite3 to <strong>Amazon RDS MySQL 8.0</strong> (<code>USE_MYSQL=True</code>), attach static Elastic IPs or an Application Load Balancer, and enable Auto Scaling Groups.</li>
+        <li><strong>Automated Continuous Deployment (CD):</strong> Extend <code>.github/workflows/main.yml</code> to push verified container images to Amazon ECR/Docker Hub and trigger automated rolling updates on target EC2 nodes.</li>
+        <li><strong>Automated Puppet Continuous Code Sync:</strong> Replace the bootstrap <code>creates</code> guard in <code>puppet/site.pp</code> with <code>puppetlabs-vcsrepo</code> so Puppet continuously pulls new commits from GitHub and triggers graceful Gunicorn reloads.</li>
+    </ol>
+
+    <!-- 13. References -->
+    <h2 class="main-heading">13. References</h2>
+    <ol class="references-list">
+        <li>Puppet, Inc. <em>Puppet Official Documentation — Language, Manifests, and Master-Agent Architecture</em>. https://www.puppet.com/docs/puppet/latest/puppet_index.html</li>
+        <li>HashiCorp. <em>Terraform AWS Provider Documentation &amp; HCL Reference</em>. https://registry.terraform.io/providers/hashicorp/aws/latest/docs</li>
+        <li>Docker, Inc. <em>Docker Engine, Dockerfile, and Docker Compose Documentation</em>. https://docs.docker.com/</li>
+        <li>GitHub, Inc. <em>GitHub Actions Documentation</em>. https://docs.github.com/en/actions</li>
+        <li>Amazon Web Services. <em>Amazon EC2 and Amazon VPC Documentation</em>. https://docs.aws.amazon.com/</li>
+        <li>Django Software Foundation. <em>Django 5.1 Documentation</em>. https://docs.djangoproject.com/en/5.1/</li>
+        <li>Gunicorn &amp; Nginx. <em>Deploying Gunicorn Behind an Nginx Reverse Proxy</em>. https://docs.gunicorn.org/en/stable/deploy.html</li>
+        <li>Morris, K. (2020). <em>Infrastructure as Code: Dynamic Systems for the Cloud Age</em> (2nd ed.). O'Reilly Media.</li>
+        <li>Kim, G., Humble, J., Debois, P., &amp; Willis, J. (2016). <em>The DevOps Handbook</em>. IT Revolution Press.</li>
+    </ol>
+
+</div>
+
+</body>
+</html>

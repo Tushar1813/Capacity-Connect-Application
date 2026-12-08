@@ -746,6 +746,36 @@ def _create_question_from_form(quiz, question_form):
     quiz.save(update_fields=['total_questions'])
 
 
+def _sync_quiz_metadata_from_post(module, quiz, post_data):
+    """Apply synced title/passing_score fields when creating or updating via question submission."""
+    title_raw = (post_data.get('quiz_title_sync') or '').strip()
+    pass_raw = (post_data.get('quiz_passing_score_sync') or '').strip()
+    passing_val = quiz.passing_score if quiz else 70
+    if pass_raw.isdigit():
+        parsed = int(pass_raw)
+        if 0 <= parsed <= 100:
+            passing_val = parsed
+
+    if quiz is None:
+        return Quiz.objects.create(
+            module=module,
+            title=title_raw or f"{module.title} Knowledge Check",
+            passing_score=passing_val,
+            total_questions=0,
+        )
+
+    changed = False
+    if title_raw and quiz.title != title_raw:
+        quiz.title = title_raw
+        changed = True
+    if pass_raw.isdigit() and quiz.passing_score != passing_val:
+        quiz.passing_score = passing_val
+        changed = True
+    if changed:
+        quiz.save(update_fields=['title', 'passing_score'])
+    return quiz
+
+
 @login_required
 def quiz_builder_view(request, course_id, module_id):
     """Custom quiz and question builder studio for course instructors."""
@@ -768,16 +798,20 @@ def quiz_builder_view(request, course_id, module_id):
                 saved_quiz.module = module
                 saved_quiz.total_questions = saved_quiz.questions.count() if saved_quiz.pk else 0
                 saved_quiz.save()
-                messages.success(request, f"Quiz '{saved_quiz.title}' settings saved! Add questions below.")
+                messages.success(
+                    request,
+                    f"Quiz '{saved_quiz.title}' updated (Minimum passing marks: {saved_quiz.passing_score}%).",
+                )
                 return redirect('quiz_builder', course_id=course.id, module_id=module.id)
+            messages.error(request, "Unable to save quiz settings. Please check title and passing percentage (0–100%).")
         elif action == 'add_question':
             question_form = QuizQuestionCreateForm(request.POST)
             if question_form.is_valid():
-                if quiz is None:
-                    quiz = Quiz.objects.create(module=module, title=f"{module.title} Knowledge Check", passing_score=70, total_questions=0)
+                quiz = _sync_quiz_metadata_from_post(module, quiz, request.POST)
                 _create_question_from_form(quiz, question_form)
-                messages.success(request, "Custom question added to quiz!")
+                messages.success(request, f"Custom question added! (Pass criteria: {quiz.passing_score}%)")
                 return redirect('quiz_builder', course_id=course.id, module_id=module.id)
+            messages.error(request, "Unable to add question. Review highlighted fields below.")
 
     questions = quiz.questions.prefetch_related('choices').all() if quiz else []
     context = {

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Requirements Specification - Capacity Connect (Django)</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1in;
+            @bottom-center {
+                content: counter(page);
+                font-family: "Times New Roman", Times, serif;
+                font-size: 11pt;
+                color: #000000;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #000000;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .srs-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Cover Metadata Block (matching template top header) */
+        .cover-block {
+            border: 1px solid #000000;
+            padding: 16pt 18pt;
+            margin-bottom: 18pt;
+            text-align: center;
+        }
+
+        .cover-title {
+            font-size: 18pt;
+            font-weight: bold;
+            margin-bottom: 4pt;
+        }
+
+        .cover-subtitle {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-bottom: 12pt;
+        }
+
+        .cover-meta {
+            text-align: left;
+            font-size: 12pt;
+            line-height: 1.5;
+            margin: 0 auto;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cover-meta td {
+            border: 1px solid #cccccc;
+            padding: 4pt 8pt;
+        }
+
+        /* Main Headings: 16 pt, Bold */
+        h2.main-heading {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 16pt;
+            font-weight: bold;
+            color: #000000;
+            margin-top: 20pt;
+            margin-bottom: 10pt;
+            text-align: left;
+            page-break-after: avoid;
+            break-after: avoid;
+            border-bottom: 1px solid #000000;
+            padding-bottom: 3pt;
+        }
+
+        /* Subheadings: 14 pt, Bold */
+        h3.sub-heading {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 14pt;
+            font-weight: bold;
+            color: #000000;
+            margin-top: 14pt;
+            margin-bottom: 6pt;
+            text-align: left;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        h4.minor-heading {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12.5pt;
+            font-weight: bold;
+            color: #000000;
+            margin-top: 10pt;
+            margin-bottom: 4pt;
+            text-align: left;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        p {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-align: justify;
+            margin-top: 0;
+            margin-bottom: 10pt;
+        }
+
+        ul, ol {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            margin-top: 0;
+            margin-bottom: 10pt;
+            padding-left: 24pt;
+        }
+
+        li {
+            text-align: justify;
+            margin-bottom: 5pt;
+        }
+
+        table.std-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8pt;
+            margin-bottom: 14pt;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11pt;
+            line-height: 1.35;
+        }
+
+        table.std-table th, table.std-table td {
+            border: 1px solid #000000;
+            padding: 6pt 8pt;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        table.std-table th {
+            font-weight: bold;
+            background-color: #f2f2f2;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        code {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 10.5pt;
+            background-color: #f4f4f4;
+            padding: 1pt 3pt;
+        }
+
+        pre.diagram {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 8pt;
+            line-height: 1.25;
+            background-color: #ffffff;
+            border: 1px solid #000000;
+            padding: 8pt 8pt;
+            margin-top: 6pt;
+            margin-bottom: 10pt;
+            white-space: pre;
+            overflow-x: hidden;
+            text-align: left;
+            color: #000000;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .references-list li, .link-text {
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .section-break {
+            page-break-before: always;
+            break-before: page;
+        }
+
+        @media screen {
+            body {
+                background-color: #e5e7eb;
+                padding: 20px;
+            }
+            .srs-container {
+                max-width: 210mm;
+                background-color: #ffffff;
+                padding: 1in;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .srs-container {
+                max-width: 100%;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="srs-container">
+
+    <!-- Header Summary Block -->
+    <div class="cover-block">
+        <div class="cover-title">Capacity Connect: A Digital Capacity Building and Learning Management Portal</div>
+        <div class="cover-subtitle">Software Requirements Specification (SRS)</div>
+        <table class="cover-meta">
+            <tr>
+                <td style="width: 32%;"><strong>Course Code</strong></td>
+                <td>[Enter Django Course Code]</td>
+            </tr>
+            <tr>
+                <td><strong>Course Name</strong></td>
+                <td>Web Development in Python using Django</td>
+            </tr>
+            <tr>
+                <td><strong>Student Name</strong></td>
+                <td>Tushar Thakur</td>
+            </tr>
+            <tr>
+                <td><strong>Student Registration No.</strong></td>
+                <td>12321168 (Section: K402314 | Roll No.: 48)</td>
+            </tr>
+            <tr>
+                <td><strong>Prepared for</strong></td>
+                <td>Continuous Assessment 3 — Autumn 2026</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Revision History -->
+    <h2 class="main-heading">Revision History</h2>
+    <table class="std-table">
+        <thead>
+            <tr>
+                <th style="width: 12%;">Version</th>
+                <th style="width: 18%;">Date</th>
+                <th style="width: 25%;">Author</th>
+                <th style="width: 45%;">Description of Changes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1.0</td>
+                <td>November 2026</td>
+                <td>Tushar Thakur (12321168)</td>
+                <td>Initial baseline Software Requirements Specification (SRS) for Capacity Connect LMS (Django 5.1.15 MVT implementation).</td>
+            </tr>
+            <tr>
+                <td>1.1</td>
+                <td>November 2026</td>
+                <td>Tushar Thakur (12321168)</td>
+                <td>Added detailed functional specification (3.2.1–3.2.7), dual-database environment rules, Level-0/1/2 DFDs, and verified test traceability.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- 1. Introduction -->
+    <h2 class="main-heading">1. Introduction</h2>
+    <p>
+        This Software Requirements Specification (SRS) establishes a complete, unambiguous engineering baseline for <strong>Capacity Connect</strong>, a web-based Digital Capacity Building and Learning Management Portal built in Python using the Django web framework. Structured in accordance with the IEEE Std 830 guide for software requirements, this document specifies external interfaces, granular functional behaviors, system-wide non-functional properties, design constraints, and analytical Data Flow Diagrams needed to design, test, and evaluate the software product.
+    </p>
+
+    <h3 class="sub-heading">1.1 Purpose</h3>
+    <p>
+        The purpose of this SRS is to define all functional, architectural, data, and operational requirements for the <strong>Capacity Connect</strong> web application (<code>capacity_connect</code> project and <code>core_lms</code> application). The intended audience includes:
+    </p>
+    <ul>
+        <li><strong>Course Faculty &amp; Academic Evaluators:</strong> Assessing compliance with Django Model-View-Template (MVT) principles, relational ORM design, custom form validation, authentication workflows, and automated unit testing for Continuous Assessment 3 (Autumn 2026).</li>
+        <li><strong>Backend &amp; Frontend Developers:</strong> Implementing views, data models, <code>ModelForm</code> clean validations, URL routing, and responsive Django Template Language (DTL) layouts.</li>
+        <li><strong>Quality Assurance &amp; DevOps Engineers:</strong> Validating automated test cases (<code>core_lms/tests.py</code>), database migrations, static asset bundling, and container/cloud deployment readiness.</li>
+    </ul>
+
+    <h3 class="sub-heading">1.2 Scope</h3>
+    <p>
+        <strong>(1) Software Product Identification:</strong> <strong>Capacity Connect</strong> (<code>capacity_connect</code> Django 5.1.15 project housing the <code>core_lms</code> application).
+    </p>
+    <p><strong>(2) Capabilities Included Within Scope:</strong></p>
+    <ul>
+        <li>Authenticated user onboarding, login, and session termination backed by Django's <code>auth</code> framework and custom <code>LearnerRegistrationForm</code> validation.</li>
+        <li>Structured learning curriculum management across six relational ORM entities: <code>Course</code>, <code>Module</code>, <code>Quiz</code>, <code>Enrollment</code>, <code>CompetencyScore</code>, and <code>KnowledgeArticle</code>.</li>
+        <li>Personalized learner dashboard summarizing active enrollments, completion counts, average competency percentages, and recent Knowledge Hub publications.</li>
+        <li>Searchable and filterable course catalog supporting domain category, difficulty level, and keyword queries.</li>
+        <li>Interactive split-pane course player enabling sequential module navigation, syllabus progress updates, and module quiz metadata display.</li>
+        <li>Organizational Competency Matrix visualizing five technical capability dimensions using Chart.js radar and bar charts, alongside evaluator score submission.</li>
+        <li>Knowledge Hub repository supporting category/tag filtering, featured publication banners, slug-routed reading pages, and article publishing.</li>
+        <li>Customized Django Admin portal (<code>CourseAdmin</code> with <code>ModuleInline</code>, filters, and search) plus environment-driven dual-database support (SQLite3 default and MySQL 8.0 via <code>PyMySQL</code>).</li>
+    </ul>
+    <p><strong>(3) Explicit Scope Boundaries (What the Product Will Not Do):</strong></p>
+    <ul>
+        <li>It will not grade interactive multi-question quiz submissions server-side; the <code>Quiz</code> entity currently serves as a module knowledge-check display and threshold reference (<code>passing_score</code>, <code>total_questions</code>), while progress updates are triggered via explicit module completion actions.</li>
+        <li>It will not stream self-hosted video media files (<code>MEDIA_URL</code> / video transcoding is excluded); instructional content is delivered through formatted text guides.</li>
+        <li>It will not integrate third-party payment gateways, external SSO/OAuth identity providers, or synchronous WebSocket chat.</li>
+    </ul>
+    <p>
+        <strong>(4) Application Benefits &amp; Measurable Goals:</strong> Centralizes workforce skill governance into one database-backed portal, prevents invalid curriculum/assessment entries through server-side <code>clean()</code> validation, renders interactive analytics dynamically from ORM queries, and verifies core business logic via 19 automated unit tests (<code>python manage.py test</code>).
+    </p>
+
+    <h3 class="sub-heading">1.3 Definitions, Acronyms, and Abbreviations</h3>
+    <table class="std-table">
+        <thead>
+            <tr>
+                <th style="width: 24%;">Term / Acronym</th>
+                <th style="width: 76%;">Definition</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>API / ORM</strong></td><td>Object-Relational Mapper — Django's abstraction layer mapping Python model classes in <code>core_lms/models.py</code> to relational SQL tables.</td></tr>
+            <tr><td><strong>CDN</strong></td><td>Content Delivery Network — External delivery used to load Tailwind CSS and Chart.js scripts in <code>templates/base.html</code>.</td></tr>
+            <tr><td><strong>CSRF</strong></td><td>Cross-Site Request Forgery — Attack prevented by Django's <code>CsrfViewMiddleware</code> and <code>{% csrf_token %}</code> tags on POST forms.</td></tr>
+            <tr><td><strong>DFD</strong></td><td>Data Flow Diagram — Graphical model tracing external actors, processes, data flows, and relational data stores.</td></tr>
+            <tr><td><strong>DTL</strong></td><td>Django Template Language — Server-side HTML templating engine combining inherited layouts (<code>base.html</code>) with context data.</td></tr>
+            <tr><td><strong>KPI</strong></td><td>Key Performance Indicator — Summary metrics rendered on the Dashboard (<code>total_enrolled</code>, <code>completed_courses</code>, <code>in_progress_courses</code>, <code>avg_competency</code>).</td></tr>
+            <tr><td><strong>LMS</strong></td><td>Learning Management System — Software platform for managing courses, enrollments, module progress, and skill assessments.</td></tr>
+            <tr><td><strong>MVT</strong></td><td>Model-View-Template — Architectural pattern used by Django separating data schemas (<code>models.py</code>), controller logic (<code>views.py</code>), and HTML presentation (<code>templates/</code>).</td></tr>
+            <tr><td><strong>SRS</strong></td><td>Software Requirements Specification — Structured requirement baseline defined by IEEE Std 830.</td></tr>
+            <tr><td><strong>WSGI</strong></td><td>Web Server Gateway Interface — Python server protocol used by Gunicorn (<code>capacity_connect.wsgi:application</code>).</td></tr>
+        </tbody>
+    </table>
+
+    <h3 class="sub-heading">1.4 References</h3>
+    <ol class="references-list">
+        <li>IEEE Computer Society. <em>IEEE Recommended Practice for Software Requirements Specifications (IEEE Std 830-1998)</em>. Institute of Electrical and Electronics Engineers, 1998.</li>
+        <li>Django Software Foundation. <em>Django 5.1 Official Documentation (Models, Forms, Authentication, Testing, Static Files)</em>. https://docs.djangoproject.com/en/5.1/</li>
+        <li>Tailwind Labs. <em>Tailwind CSS Documentation (CDN &amp; Utility-First Styling)</em>. https://tailwindcss.com/docs</li>
+        <li>Chart.js Contributors. <em>Chart.js v4 Documentation (Radar and Bar Chart Configuration)</em>. https://www.chartjs.org/docs/latest/</li>
+        <li>WhiteNoise Project. <em>WhiteNoise Documentation — Static File Serving for Python Web Apps</em>. https://whitenoise.readthedocs.io/</li>
+        <li>PyMySQL Contributors. <em>PyMySQL Pure-Python MySQL Client Library Documentation</em>. https://pymysql.readthedocs.io/</li>
+    </ol>
+
+    <h3 class="sub-heading">1.5 Overview</h3>
+    <p>
+        The remainder of this SRS is organized into five major parts. <strong>Section 2 (General Description)</strong> contextualizes Capacity Connect within its operational environment, summarizes core functions, defines user classes, and outlines platform constraints and assumptions. <strong>Section 3 (Specific Requirements)</strong> specifies external interfaces, seven detailed functional features (inputs, processing, outputs, and error handling), six non-functional attributes, and concrete design constraints. <strong>Section 4 (Analysis Models)</strong> presents Level-0, Level-1, and Level-2 Data Flow Diagrams traceable to Section 3. <strong>Sections 5 and 6</strong> document the repository and deployed endpoint links.
+    </p>
+
+    <!-- 2. General Description -->
+    <h2 class="main-heading">2. General Description</h2>
+
+    <h3 class="sub-heading">2.1 Product Perspective</h3>
+    <p>
+        Capacity Connect is a standalone, self-contained web application built around Django's <strong>Model-View-Template (MVT)</strong> architecture. Rather than operating as a decoupled JSON API consumed by a JavaScript Single-Page Application, Capacity Connect renders authoritative HTML on the server through Django templates (<code>templates/</code>), using Tailwind CSS and Chart.js as lightweight CDN presentation enhancements.
+    </p>
+    <p>
+        At the persistence layer, <code>capacity_connect/settings.py</code> provides environment-driven database portability: local development, academic demonstration, and automated CI unit tests default to <strong>SQLite3</strong> (<code>db.sqlite3</code>), whereas multi-container or production configurations toggle <code>USE_MYSQL=True</code> to connect to <strong>MySQL 8.0</strong> (<code>utf8mb4</code> charset) through <code>PyMySQL</code> and <code>cryptography</code>. Static files are served via <code>WhiteNoiseMiddleware</code> to support standalone Gunicorn WSGI execution behind Nginx.
+    </p>
+
+    <h3 class="sub-heading">2.2 Product Functions</h3>
+    <ol>
+        <li><strong>Learner Onboarding &amp; Session Governance:</strong> Registers learner profiles (<code>first_name</code>, <code>last_name</code>, <code>username</code>, <code>email</code>, confirmed passwords), authenticates credentials, and restricts protected views via <code>@login_required</code>.</li>
+        <li><strong>Dashboard Analytics &amp; Progress Tracking:</strong> Aggregates enrollment counts (<code>enrolled</code>, <code>in_progress</code>, <code>completed</code>), computes mean competency scores, serializes 5-axis skill datasets for radar charting, and previews recent articles.</li>
+        <li><strong>Curriculum Catalog Search &amp; Filtering:</strong> Lists published courses filtered dynamically by domain category, difficulty level, and keyword queries across <code>title</code>, <code>code</code>, and <code>description</code>.</li>
+        <li><strong>Course Syllabus &amp; Interactive Module Player:</strong> Displays ordered syllabus chapters, auto-initializes learner enrollment upon player entry, presents module content alongside quiz thresholds, and updates syllabus progress.</li>
+        <li><strong>Organizational Competency Matrix:</strong> Visualizes capability benchmarks across five dimensions (<code>cloud_devops</code>, <code>software_eng</code>, <code>agile_delivery</code>, <code>data_literacy</code>, <code>cybersecurity</code>) via Chart.js Radar and Bar graphs and saves evaluator assessments.</li>
+        <li><strong>Enterprise Knowledge Hub:</strong> Organizes technical publications by category (<code>playbook</code>, <code>architecture</code>, <code>best_practice</code>, <code>case_study</code>), highlights featured items, supports tag/keyword filters, and auto-generates URL slugs.</li>
+        <li><strong>Administrative Data Management:</strong> Provides customized <code>/admin/</code> interfaces with inline module editing (<code>ModuleInline</code>), multi-field search, and dimensional list filters across all six models.</li>
+    </ol>
+
+    <h3 class="sub-heading">2.3 User Characteristics</h3>
+    <table class="std-table">
+        <thead>
+            <tr>
+                <th style="width: 22%;">User Class</th>
+                <th style="width: 26%;">Technical Proficiency</th>
+                <th style="width: 52%;">Primary Interactions &amp; Permissions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Learner / Student</strong></td>
+                <td>Moderate web familiarity; engineering students / staff learners</td>
+                <td>Registers at <code>/register/</code>, signs in, filters catalog, enrolls in courses, navigates modules in the course player, inspects personal progress and competency charts, and reads Knowledge Hub articles.</td>
+            </tr>
+            <tr>
+                <td><strong>Instructor / Assessor</strong></td>
+                <td>High domain expertise; faculty or engineering leads</td>
+                <td>Shares authenticated learner capabilities plus creates new courses (<code>/courses/new/</code>), records competency assessments (<code>/competency/</code>), publishes Knowledge Hub articles (<code>/hub/new/</code>), and accesses <code>/admin/</code> when <code>is_staff=True</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>System Administrator</strong></td>
+                <td>High technical &amp; Django administration skill</td>
+                <td>Holds <code>is_superuser=True</code>, manages all users, courses, inline modules, quizzes, enrollments, competency scores, and featured articles via <code>/admin/</code>, and runs database migrations / <code>seed_data.py</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Unauthenticated Visitor</strong></td>
+                <td>Basic browser navigation</td>
+                <td>Can browse public pages (<code>/catalog/</code>, <code>/courses/&lt;id&gt;/</code>, <code>/hub/</code>, <code>/hub/&lt;slug&gt;/</code>, <code>/login/</code>, <code>/register/</code>) without write access; redirected to <code>/login/</code> when requesting protected views.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 class="sub-heading">2.4 General Constraints</h3>
+    <ol>
+        <li><strong>Backend &amp; Templating Stack Constraint:</strong> Restricted to Python 3.x and Django 5.x (<code>Django&gt;=5.0.0,&lt;5.2.0</code>) with server-rendered DTL templates; React, Node.js, and NoSQL stores (e.g., MongoDB) are excluded.</li>
+        <li><strong>External CDN Dependency:</strong> UI utility styles (<code>cdn.tailwindcss.com</code>) and charts (<code>cdn.jsdelivr.net/npm/chart.js</code>) rely on client internet access rather than local static vendoring.</li>
+        <li><strong>Database Uniqueness Constraints:</strong> Schemas enforce unique <code>Course.code</code>, <code>Module(course, order)</code>, <code>Enrollment(user, course)</code>, <code>CompetencyScore(user, competency_area)</code>, and <code>KnowledgeArticle.slug</code>. Submitting a duplicate <code>(user, competency_area)</code> via the web form triggers a unique validation error rather than updating the existing row.</li>
+        <li><strong>Fallback Debug Settings:</strong> In <code>settings.py</code>, <code>DEBUG</code> defaults to <code>True</code> and <code>ALLOWED_HOSTS</code> defaults to <code>['*']</code> unless overridden by environment variables.</li>
+        <li><strong>Module Progress Granularity:</strong> <code>complete_module_view</code> increments <code>Enrollment.progress_percentage</code> by <code>int(100 / total_modules)</code> per completion trigger rather than maintaining a separate per-module completion join table.</li>
+    </ol>
+
+    <h3 class="sub-heading">2.5 Assumptions and Dependencies</h3>
+    <ul>
+        <li>Target hosts provide Python 3.11+ with <code>venv</code> support and required system libraries for <code>PyMySQL</code> and <code>cryptography</code>.</li>
+        <li>Local development and CI tests assume write permissions for <code>db.sqlite3</code>; MySQL deployments assume an active MySQL 8.0 service matching configured <code>MYSQL_*</code> variables.</li>
+        <li>End-user browsers support HTML5, CSS3, and ES6 JavaScript for Chart.js canvas rendering and interactive alert dismissal.</li>
+        <li>Initial demonstration content relies on running <code>python manage.py migrate</code> and <code>python seed_data.py</code>.</li>
+    </ul>
+
+    <!-- 3. Specific Requirements -->
+    <h2 class="main-heading">3. Specific Requirements</h2>
+    <p>
+        All requirements specified below are uniquely identifiable, verifiable via unit tests in <code>core_lms/tests.py</code> or functional browser verification, and traceable to implemented Django modules.
+    </p>
+
+    <h3 class="sub-heading">3.1 External Interface Requirements</h3>
+
+    <h4 class="minor-heading">3.1.1 User Interfaces</h4>
+    <ul>
+        <li><strong>Global Shell (<code>templates/base.html</code>):</strong> Sticky top navbar (<code>#0f172a</code>) with brand badge, navigation links (<code>Dashboard</code>, <code>Course Catalog</code>, <code>Competency Matrix</code>, <code>Knowledge Hub</code>), conditional <code>Admin Console</code> link for staff/superusers, user avatar pill, <code>Sign Out</code> button, dismissible flash banners, and footer.</li>
+        <li><strong>Authentication Interfaces (<code>login.html</code>, <code>register.html</code>):</strong> Centered login card with evaluation credential hints; dual-column responsive registration card (<code>lg:grid-cols-12</code>) pairing a branded showcase column with a 6-field profile form, inline validation hints, Academic Integrity checkbox, and bidirectional sign-in links.</li>
+        <li><strong>Dashboard (<code>dashboard.html</code>):</strong> Welcome hero card, 4 KPI metric cards, enrolled course cards with percentage progress bars, embedded Chart.js radar canvas (<code>#competencyRadarChart</code>), and 3-column Knowledge Hub preview cards.</li>
+        <li><strong>Catalog &amp; Player (<code>catalog.html</code>, <code>course_detail.html</code>, <code>course_player.html</code>):</strong> Search and filter toolbar, course grid with category/level badges, syllabus breakdown, and two-pane Course Player (<code>lg:grid-cols-4</code>) featuring left sidebar module navigation alongside right-pane content, quiz threshold callout, and completion buttons.</li>
+        <li><strong>Competency &amp; Hub Pages (<code>competency_matrix.html</code>, <code>knowledge_hub.html</code>, <code>article_detail.html</code>, <code>course_form.html</code>, <code>article_form.html</code>):</strong> Synchronized Chart.js Radar (<code>#matrixRadarChart</code>) and Bar (<code>#matrixBarChart</code>) canvases, dimensions table, evaluator score form, featured article banner cards, and clean single-column article reader.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.1.2 Hardware Interfaces</h4>
+    <ul>
+        <li><strong>Client Device:</strong> Any desktop, laptop, or mobile viewport (&gt;= 320 px) capable of executing a modern browser.</li>
+        <li><strong>Server / Host Hardware:</strong> Standard x86_64/ARM64 workstation or cloud VM (tested on Windows 11 and AWS <code>t3.micro</code> Ubuntu 22.04 LTS EC2 with 1 GiB RAM) with local disk storage for virtual environments, static assets, and database files.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.1.3 Software Interfaces</h4>
+    <ul>
+        <li><strong>Web Framework &amp; Server:</strong> Django 5.1.15 (<code>admin</code>, <code>auth</code>, <code>contenttypes</code>, <code>sessions</code>, <code>messages</code>, <code>staticfiles</code>), WhiteNoise <code>&gt;=6.6.0</code>, and Gunicorn <code>&gt;=22.0.0</code> WSGI interface (<code>capacity_connect.wsgi:application</code>).</li>
+        <li><strong>Database Interface:</strong> Django ORM targeting <code>django.db.backends.sqlite3</code> or <code>django.db.backends.mysql</code> via <code>PyMySQL&gt;=1.1.0</code>.</li>
+        <li><strong>Environment &amp; Visualization:</strong> <code>python-dotenv&gt;=1.0.1</code> for <code>.env</code> loading; Tailwind CSS CDN and Chart.js CDN consuming JSON-serialized Django template variables.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.1.4 Communications Interfaces</h4>
+    <ul>
+        <li><strong>HTTP/1.1 Protocol:</strong> Client-server communication uses HTTP <code>GET</code> (retrieval/filtering) and <code>POST</code> (authentication/mutations) over port <code>8000</code> (local/Gunicorn) or port <code>80</code> (Nginx reverse proxy forwarding to <code>127.0.0.1:8000</code>).</li>
+        <li><strong>Session &amp; CSRF State:</strong> State relies on Django HTTP session cookies (<code>SessionMiddleware</code>) and CSRF tokens (<code>CsrfViewMiddleware</code>).</li>
+    </ul>
+
+    <h3 class="sub-heading">3.2 Functional Requirements</h3>
+
+    <h4 class="minor-heading">3.2.1 User Registration, Authentication, and Session Control (REQ-F1)</h4>
+    <ul>
+        <li><strong>3.2.1.1 Introduction:</strong> Handles new learner signup (<code>register_view</code> at <code>/register/</code>), credential sign-in (<code>login_view</code> at <code>/login/</code>), and session logout (<code>logout_view</code> at <code>/logout/</code>).</li>
+        <li><strong>3.2.1.2 Inputs:</strong> Registration: <code>first_name</code> (max 30), <code>last_name</code> (max 30), <code>username</code> (max 150), <code>email</code>, <code>password</code>, <code>password_confirm</code>, Honor Code checkbox. Login: <code>username</code>, <code>password</code>, optional <code>next</code> query parameter.</li>
+        <li><strong>3.2.1.3 Processing:</strong> <code>LearnerRegistrationForm</code> checks case-insensitive username uniqueness (<code>username__iexact</code>), regex <code>^[a-zA-Z0-9_.-]+$</code>, lowercased email uniqueness (<code>email__iexact</code>), password match, and minimum length (&gt;= 8 chars), hashing via <code>user.set_password()</code>. Valid submissions log the user in via <code>login()</code>. <code>logout_view</code> clears the session via <code>logout()</code>.</li>
+        <li><strong>3.2.1.4 Outputs:</strong> Redirects authenticated users to <code>dashboard</code> (or <code>next</code> GET target) with a success toast; redirects logged-out users to <code>/login/</code> with an info toast.</li>
+        <li><strong>3.2.1.5 Error Handling:</strong> Duplicate usernames/emails, invalid characters, short passwords, or mismatched confirmation passwords attach field errors beneath affected inputs without saving. Invalid login credentials display <code>"Invalid username or password."</code>.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.2.2 Learner Dashboard and KPI Analytics Aggregation (REQ-F2)</h4>
+    <ul>
+        <li><strong>3.2.2.1 Introduction:</strong> Renders an authenticated learner's personalized overview at root URL <code>/</code>.</li>
+        <li><strong>3.2.2.2 Inputs:</strong> Authenticated <code>request.user</code> session.</li>
+        <li><strong>3.2.2.3 Processing:</strong> Queries <code>Enrollment</code> via <code>select_related('course')</code> to compute <code>total_enrolled</code>, <code>completed_courses</code>, and <code>in_progress_courses</code>; aggregates <code>CompetencyScore</code> via <code>Avg('score')</code> rounded to 1 decimal; builds 5-dimension JSON arrays (<code>radar_labels_json</code>, <code>radar_data_json</code>, defaulting absent dimensions to <code>0.0</code>); retrieves top 3 <code>KnowledgeArticle</code> and <code>Course</code> objects.</li>
+        <li><strong>3.2.2.4 Outputs:</strong> Renders <code>dashboard.html</code> displaying 4 KPI cards, enrollment progress bars, live Chart.js radar chart, and Knowledge Hub previews.</li>
+        <li><strong>3.2.2.5 Error Handling:</strong> Protected by <code>@login_required</code>; unauthenticated visitors receive HTTP <code>302</code> redirect to <code>/login/?next=/</code>. Empty scorecards safely evaluate to <code>0.0</code>.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.2.3 Course Catalog Discovery and Syllabus Inspection (REQ-F3)</h4>
+    <ul>
+        <li><strong>3.2.3.1 Introduction:</strong> Enables public browsing, filtering, and syllabus inspection at <code>/catalog/</code> and <code>/courses/&lt;int:course_id&gt;/</code>.</li>
+        <li><strong>3.2.3.2 Inputs:</strong> Optional GET parameters <code>category</code>, <code>level</code>, and <code>q</code> on catalog; integer <code>course_id</code> on detail route.</li>
+        <li><strong>3.2.3.3 Processing:</strong> Filters published courses (<code>is_published=True</code>) annotated with <code>Count('modules')</code>, applies category/level filters and multi-field <code>Q</code> search across <code>title</code>, <code>code</code>, and <code>description</code>, checks authenticated user's <code>enrolled_course_ids</code>, and retrieves modules ordered by <code>order</code> for detail view.</li>
+        <li><strong>3.2.3.4 Outputs:</strong> Renders <code>catalog.html</code> with course cards (<code>Resume -&gt;</code> or <code>View Syllabus</code>) and <code>course_detail.html</code> with full module syllabus and enrollment status.</li>
+        <li><strong>3.2.3.5 Error Handling:</strong> Invalid <code>course_id</code> triggers <code>get_object_or_404</code> (HTTP <code>404</code>). Empty query matches display a clear empty-state message and <code>Reset Filters</code> action.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.2.4 Course Enrollment and Interactive Module Player (REQ-F4)</h4>
+    <ul>
+        <li><strong>3.2.4.1 Introduction:</strong> Supports course registration (<code>/courses/&lt;id&gt;/enroll/</code>), sequential chapter study (<code>/courses/&lt;id&gt;/player/</code>), and progress updates (<code>/courses/&lt;id&gt;/modules/&lt;mod_id&gt;/complete/</code>).</li>
+        <li><strong>3.2.4.2 Inputs:</strong> Authenticated session, <code>course_id</code>, optional <code>?module_id</code> query string, and <code>module_id</code> on completion.</li>
+        <li><strong>3.2.4.3 Processing:</strong> <code>enroll_course_view</code> and <code>course_player_view</code> invoke <code>Enrollment.objects.get_or_create()</code> ensuring automatic enrollment; resolves active, previous, and next modules plus any attached <code>Quiz</code>. <code>complete_module_view</code> increments <code>progress_percentage</code> by <code>int(100 / total_modules)</code>, sets <code>status='completed'</code> and <code>completed_at=timezone.now()</code> when <code>new_progress &gt;= 95</code> or on the final module, and advances to the next module.</li>
+        <li><strong>3.2.4.4 Outputs:</strong> Renders <code>course_player.html</code> with chapter sidebar, lecture text, quiz threshold box, progress bar, and toast alerts.</li>
+        <li><strong>3.2.4.5 Error Handling:</strong> Courses without modules warn the user and redirect safely to <code>course_detail</code>. Nonexistent course/module IDs return HTTP <code>404</code>.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.2.5 Competency Matrix Visualization and Score Assessment (REQ-F5)</h4>
+    <ul>
+        <li><strong>3.2.5.1 Introduction:</strong> Displays dual Chart.js Radar and Bar competency visualizations and accepts evaluator score submissions at <code>/competency/</code>.</li>
+        <li><strong>3.2.5.2 Inputs:</strong> Authenticated session; POST <code>CompetencyAssessmentForm</code> (<code>user</code>, <code>competency_area</code>, <code>score</code>, <code>remarks</code>).</li>
+        <li><strong>3.2.5.3 Processing:</strong> <code>CompetencyAssessmentForm.clean()</code> enforces <code>0 &lt;= score &lt;= 100</code> and requires <code>remarks</code> &gt;= 15 characters when <code>score &lt; 60</code>; binds <code>evaluator = request.user</code> and saves. On GET, serializes all 5 dimensions into <code>chart_labels_json</code>, <code>chart_data_json</code>, and <code>avg_score</code>.</li>
+        <li><strong>3.2.5.4 Outputs:</strong> Renders <code>competency_matrix.html</code> with Radar/Bar graphs, dimension score table, and assessment form.</li>
+        <li><strong>3.2.5.5 Error Handling:</strong> Invalid score ranges, brief remarks on low scores, or duplicate <code>(user, competency_area)</code> entries return inline validation errors without persisting invalid state.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.2.6 Knowledge Hub Repository and Publication Authoring (REQ-F6)</h4>
+    <ul>
+        <li><strong>3.2.6.1 Introduction:</strong> Manages technical knowledge search, article reading, and new publication submission (<code>/hub/</code>, <code>/hub/&lt;slug&gt;/</code>, <code>/hub/new/</code>).</li>
+        <li><strong>3.2.6.2 Inputs:</strong> Optional GET parameters <code>category</code>, <code>tag</code>, <code>q</code>; <code>slug</code> path; POST <code>KnowledgeArticleForm</code> (<code>title</code>, <code>category</code>, <code>summary</code>, <code>content</code>, <code>tags</code>, <code>is_featured</code>).</li>
+        <li><strong>3.2.6.3 Processing:</strong> Filters articles via <code>select_related('author')</code>, selects up to 2 featured publications, splits comma-separated tags on detail view, validates non-empty tags via <code>clean_tags()</code>, binds <code>author = request.user</code>, and auto-generates <code>slug = slugify(self.title)</code> in <code>save()</code>.</li>
+        <li><strong>3.2.6.4 Outputs:</strong> Renders <code>knowledge_hub.html</code>, <code>article_detail.html</code>, or <code>article_form.html</code>, redirecting new submissions to the generated slug page.</li>
+        <li><strong>3.2.6.5 Error Handling:</strong> Missing slugs return HTTP <code>404</code>; blank tag inputs raise <code>ValidationError</code>; unauthenticated POST/GET to <code>/hub/new/</code> redirects to <code>/login/</code>.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.2.7 Course Authoring and Administrative Console (REQ-F7)</h4>
+    <ul>
+        <li><strong>3.2.7.1 Introduction:</strong> Provides authenticated course creation (<code>/courses/new/</code>) and full Django Admin CRUD workflows (<code>/admin/</code>).</li>
+        <li><strong>3.2.7.2 Inputs:</strong> POST <code>CourseCreateForm</code> (<code>title</code>, <code>code</code>, <code>category</code>, <code>level</code>, <code>description</code>, <code>is_published</code>); Admin forms across 6 models.</li>
+        <li><strong>3.2.7.3 Processing:</strong> <code>CourseCreateForm</code> uppercases and regex-validates <code>code</code> (<code>^[A-Z0-9_-]{3,20}$</code>) and requires <code>description</code> &gt;= 30 chars, assigning <code>instructor = request.user</code>. <code>core_lms/admin.py</code> configures <code>CourseAdmin</code> (with <code>ModuleInline</code>), <code>ModuleAdmin</code>, <code>QuizAdmin</code>, <code>EnrollmentAdmin</code>, <code>CompetencyScoreAdmin</code>, and <code>KnowledgeArticleAdmin</code>.</li>
+        <li><strong>3.2.7.4 Outputs:</strong> Publishes new courses directly to the catalog and redirects to <code>course_detail</code>.</li>
+        <li><strong>3.2.7.5 Error Handling:</strong> Invalid course codes, short descriptions, or duplicate codes display inline form validation errors; non-staff users are denied access to <code>/admin/</code>.</li>
+    </ul>
+
+    <h3 class="sub-heading">3.5 Non-Functional Requirements</h3>
+
+    <h4 class="minor-heading">3.5.1 Performance</h4>
+    <ul>
+        <li>Relational list views use <code>select_related()</code> and ORM <code>annotate(module_count=Count('modules'))</code> to minimize SQL query counts.</li>
+        <li>WSGI deployments configure Gunicorn with <code>--workers 3</code> and <code>--timeout 120</code> seconds; WhiteNoise compresses static files when <code>DEBUG=False</code>.</li>
+        <li>Automated verification across all 19 unit tests completes in under 10 seconds locally (observed <code>8.857s</code>).</li>
+    </ul>
+
+    <h4 class="minor-heading">3.5.2 Reliability</h4>
+    <ul>
+        <li>Referential integrity is guaranteed via cascading foreign keys and database-level <code>unique_together</code> constraints across modules, enrollments, and competency dimensions.</li>
+        <li>19 unit tests (6 Model, 7 Form, 6 View/Auth) enforce regression safety across every CI execution.</li>
+        <li>Auto-enrollment in <code>course_player_view</code> and module empty-checks prevent unexpected HTTP 404 or divide-by-zero errors.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.5.3 Availability</h4>
+    <ul>
+        <li>Systemd unit configuration specifies <code>Restart=always</code> with <code>RestartSec=3</code>; Docker Compose configures <code>restart: always</code> (MySQL) and <code>restart: unless-stopped</code> (web) gated by <code>mysqladmin ping</code> health checks.</li>
+        <li>Availability targets single-node deployment; multi-node active-active high availability is outside the current baseline.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.5.4 Security</h4>
+    <ul>
+        <li>Protected views enforce <code>@login_required</code>; user passwords are salted and hashed via <code>user.set_password()</code> and checked against Django's 4 built-in <code>AUTH_PASSWORD_VALIDATORS</code>.</li>
+        <li><code>CsrfViewMiddleware</code> protects all POST mutations, and DTL templates escape dynamic string outputs by default.</li>
+        <li>Production rollout requires overriding default development fallbacks (<code>DEBUG=True</code>, <code>ALLOWED_HOSTS=['*']</code>) and enabling HTTPS in front of Nginx.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.5.5 Maintainability</h4>
+    <ul>
+        <li>Modular separation across <code>models.py</code>, <code>forms.py</code>, <code>views.py</code>, <code>urls.py</code>, <code>admin.py</code>, and <code>tests.py</code> aligns cleanly with Django MVT conventions.</li>
+        <li><code>.flake8</code> enforces syntax error detection (<code>E9,F63,F7,F82</code>) and cyclomatic complexity &lt;= 10.</li>
+        <li>All 11 templates inherit shared chrome, navigation, and alerts from <code>templates/base.html</code>.</li>
+    </ul>
+
+    <h4 class="minor-heading">3.5.6 Portability</h4>
+    <ul>
+        <li>Environment variable <code>USE_MYSQL</code> enables zero-code database switching between SQLite3 and MySQL 8.0.</li>
+        <li>Verified across local Windows 11 (<code>venv</code>), Ubuntu 22.04 LTS EC2 (Gunicorn + Nginx), and containerized <code>python:3.11-slim</code> environments.</li>
+    </ul>
+
+    <h3 class="sub-heading">3.7 Design Constraints</h3>
+    <ol>
+        <li><strong>Django 5.x MVT Mandate:</strong> Strictly utilizes Python 3.x, Django <code>&gt;=5.0.0,&lt;5.2.0</code>, Django ORM, and server-side templates without separate frontend frameworks.</li>
+        <li><strong>CDN Presentation Assets:</strong> Tailwind CSS and Chart.js load via external CDNs, requiring client internet connectivity.</li>
+        <li><strong>Environment-Driven Configuration:</strong> Credentials and switches load via <code>os.environ.get()</code> / <code>python-dotenv</code> rather than hardcoding production secrets.</li>
+        <li><strong>Custom GET-Friendly Logout View:</strong> Implements custom <code>logout_view</code> because Django 5.0+ built-in <code>LogoutView</code> restricts GET requests.</li>
+        <li><strong>Single Active Scorecard Per Dimension:</strong> <code>CompetencyScore</code> stores one current row per <code>(user, competency_area)</code> via <code>unique_together</code> rather than historical assessment time-series snapshots.</li>
+    </ol>
+
+    <h3 class="sub-heading">3.9 Other Requirements</h3>
+    <ul>
+        <li><strong>Idempotent Database Seeding (<code>seed_data.py</code>):</strong> Populates 3 user roles (<code>admin</code>, <code>instructor1</code>, <code>tushar</code>), 4 courses, 6 modules, 1 quiz, 5 enrollments, 5-axis competency scores, and 4 Knowledge Hub articles safely using <code>get_or_create()</code> and <code>update_or_create()</code>.</li>
+        <li><strong>Customized Admin Branding:</strong> Configures <code>site_header</code>, <code>site_title</code>, and <code>index_title</code> inside <code>capacity_connect/urls.py</code>.</li>
+    </ul>
+
+    <!-- 4. Analysis Models -->
+    <h2 class="main-heading section-break" style="margin-top: 0;">4. Analysis Models</h2>
+
+    <h3 class="sub-heading">4.1 Data Flow Diagrams (DFD)</h3>
+    <p>
+        The following Data Flow Diagrams decompose user interactions and database persistence paths across Capacity Connect, maintaining direct traceability to Functional Requirements <code>REQ-F1</code> through <code>REQ-F7</code>.
+    </p>
+
+    <h4 class="minor-heading">Level-0 DFD (Context Diagram)</h4>
+<pre class="diagram">+-------------------+                                    +-------------------+
+|                   |  Registration, Login, Enrollment,  |                   |
+| Learner / Student |-----------------------------------&gt;|                   |
+|                   |  Module Completion, Search Filters |     0.0           |
+|&lt;------------------|------------------------------------|  Capacity Connect |
++-------------------+  Dashboards, Course Content,       |   LMS Portal      |
+                       Radar Charts, Knowledge Articles  |  (Django 5.1.15)  |
++-------------------+                                    |                   |
+|   Instructor /    |  New Courses, Competency Scores,   |                   |
+|   Administrator   |-----------------------------------&gt;|                   |
+|                   |  Knowledge Articles, Admin CRUD    |                   |
+|&lt;------------------|------------------------------------|                   |
++-------------------+  Validation Feedback, Analytics    +-------------------+</pre>
+    <p>
+        <em>Narrative:</em> At Level 0, Capacity Connect acts as a unified system boundary (<code>0.0</code>) mediating between two external human actors (<strong>Learner/Student</strong> and <strong>Instructor/Administrator</strong>). Learners submit onboarding credentials, catalog queries, enrollments, and module completions, receiving dashboards, lecture modules, radar charts, and publications. Instructors and administrators submit course curricula, competency evaluations, Knowledge Hub articles, and <code>/admin/</code> mutations, receiving validation feedback and capability analytics.
+    </p>
+
+    <h4 class="minor-heading">Level-1 DFD (System Functional Decomposition)</h4>
+<pre class="diagram">+------------+  Credentials  +-------------------+  R/W  +---------------+
+|  Learner   |--------------&gt;| 1.0 Auth &amp;        |&lt;-----&gt;| D1: auth_user |
+| / Visitor  |&lt;--------------|     Onboarding    |       +---------------+
++-----+------+ Session/Toast +---------+---------+               ^
+      |                                | Auth User               |
+      | Catalog Query                  v                         |
+      |---------------------&gt;+-------------------+  Read +---------------+
+      |&lt;---------------------| 2.0 Catalog &amp;     |&lt;-----&gt;| D2: Course,   |
+      | Courses / Module     |     Player        |       | Module, Quiz  |
+      |                      +---------+---------+       +---------------+
+      | Enroll / Complete              |                         ^
+      |--------------------------------+---------+               |
+      |                                          v               |
+      | Dashboard Req.       +-------------------+  R/W  +---------------+
+      |---------------------&gt;| 3.0 Dashboard &amp;   |&lt;-----&gt;| D3:Enrollment |
+      |&lt;---------------------|     Progress      |       +---------------+
+      | KPIs + Radar JSON    +---------+---------+               ^
+      |                                |                         |
++-----+------+ Score+Remarks           v                         |
+| Instructor |--------------&gt;+-------------------+  R/W  +---------------+
+| / Assessor |&lt;--------------| 4.0 Competency    |&lt;-----&gt;| D4:Competency |
++-----+------+ Chart.js JSON |     Matrix        |       |    Score      |
+      |                      +-------------------+       +---------------+
+      | Article / Filter     +-------------------+  R/W  +---------------+
+      +---------------------&gt;| 5.0 Knowledge Hub |&lt;-----&gt;| D5:Knowledge  |
+      |&lt;---------------------|     &amp; Admin       |       |    Article    |
+        Articles / CRUD      +-------------------+       +---------------+</pre>
+    <p>
+        <em>Narrative &amp; Traceability:</em> Level 1 separates the portal into five functional processes mapped to five relational data stores in <code>core_lms/models.py</code>: Process <code>1.0</code> (<code>REQ-F1</code>) authenticates users against <code>D1 (auth_user)</code>; Process <code>2.0</code> (<code>REQ-F3</code>, <code>REQ-F4</code>) reads <code>D2 (Course, Module, Quiz)</code> for catalog filtering and module playback; Process <code>3.0</code> (<code>REQ-F2</code>, <code>REQ-F4</code>) reads/updates <code>D3 (Enrollment)</code> and merges <code>D4</code> for dashboard KPIs; Process <code>4.0</code> (<code>REQ-F5</code>) validates and stores evaluator scores in <code>D4 (CompetencyScore)</code> for Chart.js visualization; and Process <code>5.0</code> (<code>REQ-F6</code>, <code>REQ-F7</code>) manages filtered articles in <code>D5 (KnowledgeArticle)</code> alongside course creation and Django Admin operations.
+    </p>
+
+    <h4 class="minor-heading">Level-2 DFD (Course Player &amp; Progress Update — Process 2.0 / 3.0 Detail)</h4>
+<pre class="diagram">+---------+ GET /courses/&lt;id&gt;/player/ +---------------------+
+| Learner |--------------------------&gt;| 2.1 Auto-Enroll &amp;   |-&gt; D2: Course/Mod
++---------+                           | Load Module (REQ-F4)|&lt;-&gt; D3:Enrollment
+     |                                +----------+----------+
+     |                                           | Render Module + Quiz Info
+     | Click "Mark Module Completed"             v
+     |-------------------------------&gt;+---------------------+
+                                      | 2.2 Compute Step    |
+                                      | int(100/total_mods) |
+                                      +----------+----------+
+                                                 |
+                                                 v
+                                      +---------------------+
+                                      | 2.3 Save Progress   |-&gt; Update D3
+                                      | &amp; completed_at      |   (Enrollment)
+                                      +----------+----------+
+                                                 |
+                                                 v
+                                      Redirect to Next Module + Toast</pre>
+    <p>
+        <em>Narrative:</em> Level 2 expands <code>course_player_view</code> (<code>2.1</code>) and <code>complete_module_view</code> (<code>2.2</code>, <code>2.3</code>). Navigating to the player ensures an <code>Enrollment</code> row exists in <code>D3</code> via <code>get_or_create()</code>, fetches sequential modules and any linked <code>Quiz</code> from <code>D2</code>, calculates the progress increment when a learner completes a chapter, updates <code>progress_percentage</code>, <code>status</code>, and <code>completed_at</code> in <code>D3</code>, and redirects to the next chapter.
+    </p>
+
+    <!-- 5. GitHub Link -->
+    <h2 class="main-heading" style="margin-top: 12pt; margin-bottom: 6pt;">5. GitHub Link</h2>
+    <p class="link-text" style="margin-bottom: 6pt;">
+        <strong>Repository URL:</strong> https://github.com/Tushar1813/Capacity-Connect-Application
+    </p>
+    <p style="margin-bottom: 6pt;">
+        Includes the full Django project (<code>capacity_connect/</code>, <code>core_lms/</code>, <code>templates/</code>, <code>seed_data.py</code>, <code>requirements.txt</code>) alongside containerization and deployment configurations.
+    </p>
+
+    <!-- 6. Deployed Link -->
+    <h2 class="main-heading" style="margin-top: 12pt; margin-bottom: 6pt;">6. Deployed Link</h2>
+    <p class="link-text" style="margin-bottom: 6pt;">
+        <strong>Cloud Deployment Endpoint (Nginx Reverse Proxy on AWS EC2):</strong> <code>http://&lt;YOUR_ACTIVE_AWS_EC2_PUBLIC_IP&gt;/</code>
+    </p>
+    <p style="margin-bottom: 6pt;">
+        <em>Deployment Note:</em> Replace <code>&lt;YOUR_ACTIVE_AWS_EC2_PUBLIC_IP&gt;</code> with the active Public IPv4 address of the <code>CapacityConnect-Puppet-Agent-Production</code> EC2 instance when started, since dynamic EC2 public IP addresses rotate whenever instances are stopped to avoid billing charges.
+    </p>
+    <p class="link-text" style="margin-bottom: 0;">
+        <strong>Local Development Endpoint:</strong> <code>http://127.0.0.1:8000/</code> (launched via <code>python manage.py runserver</code>)
+    </p>
+
+</div>
+
+</body>
+</html>

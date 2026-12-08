@@ -681,3 +681,54 @@ class InstructorAuthoringStudioTests(TestCase):
             reverse('quiz_builder', kwargs={'course_id': course.id, 'module_id': module.id})
         )
         self.assertEqual(builder_resp.status_code, 302)
+
+    def test_updating_quiz_passing_marks_persists_across_both_forms(self):
+        """Updating passing_score works both via Update Settings and synced Add Question submits."""
+        course = Course.objects.create(
+            title="Custom Passing Marks Course",
+            code="CC-PASS-101",
+            category="software_eng",
+            level="intermediate",
+            description="Course validating minimum passing threshold updates cleanly.",
+            instructor=self.instructor,
+        )
+        module = Module.objects.create(
+            course=course, title="Grading Criteria Mod", order=1, estimated_duration=25, content="Module body."
+        )
+        self.client.login(username='studio_prof', password='Password@123')
+
+        url = reverse('quiz_builder', kwargs={'course_id': course.id, 'module_id': module.id})
+        resp_add = self.client.post(
+            url,
+            {
+                'action': 'add_question',
+                'quiz_title_sync': 'Synced Quiz Title',
+                'quiz_passing_score_sync': '85',
+                'prompt': 'Synced threshold question?',
+                'explanation': '',
+                'choice_1': 'Yes',
+                'choice_2': 'No',
+                'choice_3': '',
+                'choice_4': '',
+                'correct_choice': '1',
+            },
+        )
+        self.assertEqual(resp_add.status_code, 302)
+        quiz = Quiz.objects.get(module=module)
+        self.assertEqual(quiz.title, 'Synced Quiz Title')
+        self.assertEqual(quiz.passing_score, 85)
+
+        resp_update = self.client.post(
+            url,
+            {
+                'action': 'save_quiz',
+                'title': 'Updated Quiz Criteria',
+                'passing_score': '5',
+            },
+        )
+        self.assertEqual(resp_update.status_code, 302)
+        quiz.refresh_from_db()
+        self.assertEqual(quiz.passing_score, 5)
+
+        player_resp = self.client.get(reverse('course_player', kwargs={'course_id': course.id}))
+        self.assertContains(player_resp, 'Pass: 5%')
