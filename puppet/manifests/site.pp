@@ -57,6 +57,7 @@ node default {
     "',
     path    => ['/usr/bin', '/usr/local/bin', '/bin'],
     creates => '/var/www/capacity_connect/manage.py',
+    timeout => 600,
     require => [Package['python3-venv'], Package['git'], File['/var/www/capacity_connect']],
   }
 
